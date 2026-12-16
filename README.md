@@ -14,6 +14,12 @@ Choose Music to compare Canada’s Apple Music Top 100 songs or albums with anot
 - Choose a completed week, month, quarter, half-year or year. Try [artists in 2025](https://coolcode.ca/chartwatch/?chart=artists&period=year&week=2025-01-01) and [recordings in November 2026](https://coolcode.ca/chartwatch/?chart=recordings&period=month&week=2026-11-01). All boundaries use UTC. Each period is its own published ranking. The first weekly capture covers December 7–13, 2026. Earlier calendar summaries cannot recover individual weekly charts. Source links reopen the provider’s latest edition for that range.
 - Only adjacent saved periods of the same length support rank movements. Runs break at missing periods. Peaks and appearances cover the saved series through the selected date. Linked and unlinked artist credits stay separate. ListenBrainz can distinguish otherwise identical recording and release credits by cover artwork. We keep those rows separate, show the source ranks and withhold ambiguous comparisons. Cross-period links help find a credit elsewhere without treating a monthly rank as a change from a weekly rank.
 
+## Canadian number-one singles
+
+[Search the RPM years](https://coolcode.ca/chartwatch/?chart=artists#rpm) by title, year or artist. Dates link to that exact listing in Chart Time Machine. The artist shortcut matches the complete printed credit, ignoring case. It does not infer identities from partial names, split collaborations or use RPM dates to calculate changes in ListenBrainz or Apple positions.
+
+Chart Time Machine maintains the [1964–2000 index and source history](https://github.com/jsdyer/charttimemachine#sources-and-interpretation). Dates and credits from Wikipedia contributors, adapted by Chart Time Machine and grouped here by song and artist, are [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The browser loads this fixed file once from CoolCode on music views. Search text stays local. The other rankings remain available if the file fails validation.
+
 ## Privacy and credits
 
 Saved charts load from CoolCode. Opening a current list sends the chart and country to the [CoolCode gateway](https://github.com/jsdyer/jsdyer.github.io/tree/main/services/cloudflare-visitor), which caches normalized responses temporarily. Searches stay in the tab. Following a link opens the selected record or a related tool. No account or browser API key is needed. CoolCode counts aggregate visits.
@@ -22,7 +28,7 @@ Saved charts load from CoolCode. Opening a current list sends the chart and coun
 
 ## Expand or customize
 
-Edit the sections and markets in web/model.mjs alongside the gateway allowlist. Verify a new provider's display and history terms separately. Set the saved chart size in `scripts/music.py` with `LIMIT` (1–100). The gateway’s music feed sizes are in `services/cloudflare-visitor/chart-gateway.js` in the hub. Run its gateway tests and regenerate and deploy the Worker after changing them. Update documentation and tests if changing the scoring rules in scripts/canada.py. Earlier periods keep their captured depth. A smaller refresh cannot truncate the same edition. Current-only lists require the production gateway, which keeps TMDB credentials server-side.
+When changing the closed RPM index, verify its listing count and first and last dates against Chart Time Machine, then update the checks in web/rpm.mjs and the matching tests. Edit the sections and markets in web/model.mjs alongside the gateway allowlist. Verify a new provider's display and history terms separately. Set the saved chart size in `scripts/music.py` with `LIMIT` (1–100). The gateway’s music feed sizes are in `services/cloudflare-visitor/chart-gateway.js` in the hub. Run its gateway tests and regenerate and deploy the Worker after changing them. Update documentation and tests if changing the scoring rules in scripts/canada.py. Earlier periods keep their captured depth. A smaller refresh cannot truncate the same edition. Current-only lists require the production gateway, which keeps TMDB credentials server-side.
 
 Use Python 3.12 and Node 24. Run these commands from the repository root.
 

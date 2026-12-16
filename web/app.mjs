@@ -1,3 +1,4 @@
+import {checkedRPM, singles, rpmURL} from './rpm.mjs';
 import {charts, markets, saved, apple, source, options, gateway, state, query, selectWeek, positions, searchWeeks,
   movement, historyFor, change, validList, musicArchive, periods, editions, availablePeriods,
   periodLabel, identity, otherPeriods} from './model.mjs';
@@ -112,6 +113,86 @@ $('share').onclick=async()=>{
   } catch { window.prompt('Copy this chart link',url); }
 };
 
+// This separate index is optional. It must never block the selected chart.
+let rpmRequest, rpmRows, rpmGroups=[], rpmExact=false;
+const rpmDay=new Intl.DateTimeFormat('en-US',{timeZone:'UTC',month:'short',day:'numeric',year:'numeric'});
+function rpmDate(date) {
+  return link(rpmDay.format(new Date(date)),rpmURL(date));
+}
+function moreRPM() {
+  const start=$('rpmHits').children.length;
+  for(const {title,artist,dates} of rpmGroups.slice(start,start+6)) {
+    const li=el('li'), main=el('div'), name=el('span');
+    name.append(el('strong',title),' · ',artist);
+    main.append(name,rpmDate(dates[0]));
+    li.append(main);
+    if(dates.length>1) {
+      const all=el('details');
+      all.append(el('summary',dates.length-1===1?'1 earlier date':(dates.length-1)+' earlier dates'));
+      for(const date of dates.slice(1)) all.append(rpmDate(date));
+      li.append(all);
+    }
+    $('rpmHits').append(li);
+  }
+  $('rpmNext').hidden=$('rpmHits').children.length>=rpmGroups.length;
+}
+function findRPM(exact=false) {
+  if(!rpmRows) return;
+  const q=$('rpmFind').value.trim();
+  rpmExact=exact;
+  rpmGroups=singles(rpmRows,q,exact);
+  const total=rpmGroups.reduce((n,g)=>n+g.dates.length,0);
+  $('rpmCount').textContent=total?
+    rpmGroups.length.toLocaleString('en-CA')+(rpmGroups.length===1?' single':' singles')+
+    (exact?' credited to '+q:'')+' · '+total.toLocaleString('en-CA')+(total===1?' listed date':' listed dates'):
+    'No matching #1 singles. Try a different name or year.';
+  $('rpmReset').hidden=!q;
+  $('rpmHits').replaceChildren();
+  moreRPM();
+}
+$('rpmNext').onclick=moreRPM;
+$('rpmFind').oninput=()=>findRPM();
+$('rpmReset').onclick=()=>{ $('rpmFind').value='';findRPM();$('rpmFind').focus(); };
+function loadRPM(show) {
+  $('rpm').hidden=!show;
+  $('rpm').open=show && location.hash==='#rpm';
+  if(!show) return;
+  if(rpmExact) { $('rpmFind').value=''; findRPM(); }
+  if(!rpmRequest) {
+    $('rpmCount').textContent='Loading chart dates…';
+    rpmRequest=fetch('../charttimemachine/data/charts.json',{
+      credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout?.(15000)
+    }).then(r=>{
+      if(!r.ok) throw Error('Unavailable RPM index');
+      return r.json();
+    }).then(checkedRPM).then(rows=>{
+      rpmRows=rows;
+      $('rpmFind').disabled=false;
+      findRPM();
+      return rows;
+    }).catch(()=>{
+      rpmRequest=null;
+      $('rpmCount').textContent='We couldn’t check the archive. Open Chart Time Machine above to browse it directly.';
+      return null;
+    });
+  }
+}
+function rpmButton(links,artist) {
+  if(!artist || !rpmRequest) return;
+  rpmRequest.then(data=>{
+    if(!data || !links.isConnected || !singles(data,artist,true).length) return;
+    const jump=el('button','Canadian #1s credited to '+artist+' →','rpmJump');
+    jump.onclick=()=>{
+      $('rpm').open=true;
+      $('rpmFind').value=artist;
+      findRPM(true);
+      $('rpmFind').focus({preventScroll:true});
+      $('rpm').scrollIntoView({block:'start'});
+    };
+    links.append(jump);
+  });
+}
+
 function controls() {
   const {chart,country,compare}=view;
   const [family,title,provider]=charts[chart];
@@ -128,6 +209,7 @@ function controls() {
   $('compare').replaceChildren(new Option('Off',''),...Object.entries(markets).filter(([k])=>k!==country)
     .map(([k,v])=>new Option(v,k,false,k===compare)));
   const past=musicArchive(chart);
+  loadRPM(past || provider==='Apple Music');
   $('switchMusic').hidden=!past && provider!=='Apple Music';
   $('switchMusic').textContent=past ? 'See today’s Apple Music charts →' : 'Explore past ListenBrainz charts →';
   const alternate=past ? (chart==='releases'?'albums':'songs') : (chart==='albums'?'releases':'recordings');
@@ -425,6 +507,7 @@ function select(rank) {
     swap.href=query({...view,country:compare,compare:view.country});
     links.append(swap);
   }
+  if(musicArchive(chart) || source(chart)==='Apple Music') rpmButton(links,chart==='artists'?row.title:row.subtitle);
   panel.append(links);
   placePanel();
 }

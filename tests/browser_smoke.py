@@ -1,4 +1,5 @@
 """Test a project-path build on desktop and mobile. No external traffic in CI."""
+from datetime import date, timedelta
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -24,6 +25,10 @@ def mock(route):
     parts = urlsplit(route.request.url)
     if parts.hostname == '127.0.0.1' and parts.path.startswith('/dist/'):
         return route.continue_()
+    if parts.path == '/charttimemachine/data/charts.json':
+        rows = [[str(date(1964,6,22)+timedelta(weeks=i)), 'An older song', 'Example', []] for i in range(1889)]
+        rows[-1]=['2000-11-06','Final song','A & B',[]]
+        return route.fulfill(json=rows)
     if parts.path.startswith('/assets/'):
         return route.fulfill(body='', content_type='text/javascript')
     if parts.path != '/api/chartwatch/list':
@@ -91,6 +96,14 @@ def check(page, base, width):
     assert 'Top 100' in page.inner_text('#coverage')
     assert page.locator('#period option').count() == 5
     page.screenshot(path=out / f'archive-{width}.png')
+    page.click('#rpm > summary')
+    page.fill('#rpmFind','1964-06-22')
+    assert page.locator('#rpmHits a').first.get_attribute('href') == 'https://coolcode.ca/charttimemachine/#date=1964-06-22'
+    page.fill('#rpmFind','no such song')
+    assert 'No matching' in page.inner_text('#rpmCount')
+    page.click('#rpmReset')
+    assert '1,889' in page.inner_text('#rpmCount')
+    page.click('#rpm > summary')
     page.select_option('#type','recordings')
     page.wait_for_function("document.querySelector('#heading').textContent.includes('recordings') && !document.querySelector('#results').hidden")
     assert 'cancon-atlas' in page.locator('#detail .links a').nth(1).get_attribute('href')
@@ -142,6 +155,10 @@ def check(page, base, width):
     assert '99 of 100' in page.inner_text('#coverage')
     assert page.locator('#rows script').count() == 0
     fits(page)
+    page.click('#detail .rpmJump')
+    assert 'credited to A & B' in page.inner_text('#rpmCount')
+    assert page.locator('#rpmHits a').first.get_attribute('href').endswith('#date=2000-11-06')
+    fits(page)
     page.select_option('#compare','gb')
     page.wait_for_selector('#retry')
     assert 'Showing Canada' in page.inner_text('#message')
@@ -170,6 +187,13 @@ def check(page, base, width):
     page.wait_for_selector('#country')
     assert page.locator('#country').input_value() == 'ca'
     fits(page)
+    page.route('**/charttimemachine/data/charts.json', lambda route: route.fulfill(json=[]))
+    page.goto(base+'?chart=artists#rpm')
+    page.wait_for_selector('#detail h3')
+    page.wait_for_function("document.querySelector('#rpmCount').textContent.includes('couldn’t check')")
+    assert page.locator('#rpmFind').is_disabled()
+    assert page.locator('#rows .entry').count()==100
+    assert not page.locator('.rpmJump').count()
 
 
 if __name__ == '__main__':

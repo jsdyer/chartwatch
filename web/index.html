@@ -41,6 +41,18 @@
       </div>
       <p id="intro">Daily top-ten appearances earn points. Pick an article to see how it ranked each day.</p>
       <a id="switchMusic" hidden></a>
+      <details id="rpm" hidden>
+        <summary>Search Canada’s #1 singles · 1964–2000</summary>
+        <p>Choose a chart date to open it in <a href="https://coolcode.ca/charttimemachine/">Chart Time Machine</a>. Each date is one RPM listing.</p>
+        <div class="rpmTools">
+          <input id="rpmFind" type="search" aria-label="Search Canadian number ones" placeholder="Artist, title or year" maxlength="150" autocomplete="off" disabled>
+          <button id="rpmReset" hidden>Clear</button>
+        </div>
+        <p id="rpmCount" role="status">Loading chart dates…</p>
+        <ul id="rpmHits"></ul>
+        <button id="rpmNext" hidden>Show more singles</button>
+        <p>Credits and dates adapted from Wikipedia contributors via <a href="https://github.com/jsdyer/charttimemachine#sources-and-interpretation">Chart Time Machine</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p>
+      </details>
       <div id="message" role="status" aria-live="polite"></div>
       <button id="retry" hidden>Try again</button>
       <noscript>This interactive chart needs JavaScript. You can also <a href="https://coolcode.ca/canadapulse/">browse Canada Pulse</a>.</noscript>

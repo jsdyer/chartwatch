@@ -199,3 +199,19 @@ aside {max-width:85ch}
   .controls select,input,#filter,#week {font-size:1rem}
   #week {font-size:.92rem}
 }
+#rpm {font-size:.92rem;background:var(--faint);border-radius:10px;padding:0 .9rem;margin:.35rem 0 .6rem}
+#rpm[open] {padding-bottom:1rem}
+#rpm p {font-size:.86rem;color:var(--muted)}
+.rpmTools {display:flex;gap:.4rem;margin:.6rem 0}
+#rpmFind {width:min(26rem,100%);font-size:1rem}
+#rpmHits {list-style:none;padding:0;margin:.6rem 0}
+#rpmHits>li {border-top:1px solid var(--edge);padding:.55rem 0;overflow-wrap:anywhere}
+#rpmHits>li>div {display:flex;gap:.35rem 1rem;align-items:baseline;flex-wrap:wrap;justify-content:space-between}
+#rpmHits summary {font-size:.86rem;color:var(--blue);padding:.4rem 0}
+#rpmHits a {display:inline-block;padding:.25rem 0}
+#rpmHits details a {margin-right:1rem}
+#rpmNext {margin-bottom:.7rem}
+.card .rpmJump {background:transparent;text-align:left;color:var(--lime);text-decoration:underline;border:0;padding:0;font-size:.9rem}
+@media (max-width:600px) {
+  #rpmHits>li>div {display:grid;gap:0}
+}
