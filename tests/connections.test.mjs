@@ -31,7 +31,7 @@ test('no fabricated day or project when data are incomplete', () => {
 });
 
 test('music searches by artist and keeps punctuation inside the query', () => {
-  for (const chart of ['artists', 'albums', 'songs']) {
+  for (const chart of ['artists', 'albums', 'songs', 'recordings', 'releases']) {
     const [artist] = connections(chart, row);
     const url = new URL(artist.url);
     assert.equal(url.pathname, '/cancon-atlas/');
@@ -52,7 +52,7 @@ test('book links populate title or author locally in Book Graveyard', () => {
 });
 
 test('only supported CoolCode destinations and views are offered', () => {
-  for (const chart of ['artists', 'songs', 'albums', 'podcasts', 'episodes', 'tv', 'movies', 'canada', 'books']) {
+  for (const chart of ['artists', 'songs', 'albums', 'recordings', 'releases', 'podcasts', 'episodes', 'tv', 'movies', 'canada', 'books']) {
     const links = connections(chart, row, '2026-12-13');
     assert.ok(links.length > 0 && links.length <= 2);
     for (const link of links) assert.equal(new URL(link.url).origin, 'https://coolcode.ca');

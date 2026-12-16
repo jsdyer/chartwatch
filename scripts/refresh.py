@@ -1,4 +1,4 @@
-"""Refresh both Chart Watch archives before publishing either one."""
+"""Refresh all Chart Watch archives before publishing any of them."""
 
 from datetime import UTC, date, datetime, timedelta
 import json
@@ -10,7 +10,7 @@ import canada
 import music
 
 DATA = Path(__file__).resolve().parents[1] / "web/data"
-FILES = ("canada.json", "artists.json", "status.json")
+FILES = ("canada.json", *(key + ".json" for key in music.CHARTS), "status.json")
 MAX_AGE = timedelta(days=13)
 
 
@@ -37,7 +37,7 @@ def checked_weeks(path, prior, today):
 def refresh(folder=DATA):
     folder.mkdir(parents=True, exist_ok=True)
     # Work on copies. Each collector can read its previous history, and a
-    # failure fetching or validating either source leaves the site untouched.
+    # failure fetching or validating any source leaves the site untouched.
     with TemporaryDirectory(dir=folder.parent) as work:
         stage = Path(work)
         backup = stage / "backup"
@@ -48,15 +48,30 @@ def refresh(folder=DATA):
                 shutil.copyfile(folder / name, stage / name)
 
         canada.refresh(stage / "canada.json")
-        music.refresh(stage / "artists.json")
+        for key in music.CHARTS:
+            music.refresh(stage / f"{key}.json", chart=key, include_periods=True)
         now = datetime.now(UTC).replace(microsecond=0)
-        canadian, artists = [checked_weeks(stage / name, backup / name, now.date()) for name in FILES[:2]]
+        canadian, *rankings = [checked_weeks(stage / name, backup / name, now.date()) for name in FILES[:-1]]
+        artists = rankings[0]
+        if len({rows[-1]["end"] for rows in rankings}) != 1:
+            raise ValueError("Music charts cover different weeks")
+        calendar = {}
+        for key in music.CHARTS:
+            dates = {period: series[-1]["end"] for period, series in
+                     json.loads((stage / f"{key}.json").read_bytes()).get("periods", {}).items()}
+            if key != music.CHARTS[0] and dates != calendar:
+                raise ValueError("Music charts cover different calendar periods")
+            calendar = dates
         status = {
             "checked_at": now.isoformat().replace("+00:00", "Z"),
             "week_count": len(canadian),
             "earliest": canadian[0]["start"],
             "latest": canadian[-1]["end"],
             "artist_latest": artists[-1]["end"],
+            "music": {key: {"weeks": len(series), "latest": series[-1]["end"],
+                            "entries": len(series[-1]["rows"])}
+                      for key, series in zip(music.CHARTS, rankings)},
+            "calendar_latest": calendar,
         }
         (stage / "status.json").write_text(json.dumps(status, indent=2) + "\n", encoding="utf-8")
 

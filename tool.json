@@ -1,9 +1,9 @@
 {
   "id": "chartwatch",
   "title": "Chart Watch",
-  "description": "See which Wikipedia articles climbed in Canada, follow global music listening and compare current songs, podcasts, books and apps across countries.",
+  "description": "Compare Apple Music’s Top 100 across countries, explore past ListenBrainz charts and see what Canada read on Wikipedia each week.",
   "category": "media",
-  "tags": ["charts", "music", "trending", "Canada", "Wikipedia", "ListenBrainz", "movies", "TV", "apps", "podcasts", "books", "weekly rankings", "Apple Music"],
+  "tags": ["charts", "music", "trending", "Canada", "Wikipedia", "ListenBrainz", "movies", "TV", "apps", "podcasts", "books", "weekly rankings", "Apple Music", "Top 100", "song charts", "album charts", "music archive"],
   "icon": "chart-no-axes-combined",
   "url": "/chartwatch/",
   "source": "https://github.com/jsdyer/chartwatch",
@@ -11,6 +11,6 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "detail": "Weekly charts from Canada Pulse’s Wikimedia archive and ListenBrainz, plus current Apple, TMDB and Open Library rankings on request."
+    "detail": "Saved ListenBrainz artist, recording and release rankings and weekly Canadian Wikipedia charts from Canada Pulse. Apple, TMDB and Open Library lists load on request."
   }
 }

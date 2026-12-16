@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {charts, markets, saved, state, query, change, historyFor, movement, positions, validList, searchWeeks, weekLabel, selectWeek} from '../web/model.mjs';
+import {charts, markets, saved, state, query, change, historyFor, movement, positions, validList, searchWeeks, weekLabel, selectWeek,
+  editions, availablePeriods, periodLabel, identity, otherPeriods} from '../web/model.mjs';
 const weeks = ['2026-11-02','2026-11-16','2026-11-23','2026-11-30'].map((start,i)=>({start, rows:i===2?[{id:'a'},{id:'b'}]:[{id:'a'}]}));
 test('historical runs and changes stop at gaps',()=>{
   assert.equal(movement(weeks,1),null);
@@ -45,18 +46,24 @@ test('validate live source, unique entries and links, compare by id',()=>{
 });
 test('all bundled editions have stable unique IDs, comparable lengths and valid scores',()=>{
   for(const chart of Object.keys(charts).filter(saved)) {
-    const {weeks}=JSON.parse(readFileSync(new URL('../web/data/'+chart+'.json',import.meta.url)));
-    assert(weeks.length);
-    for(const [i,w] of weeks.entries()) {
-      if(i) assert(w.start>weeks[i-1].end);
-      assert.equal(positions(w.rows).size,w.rows.length);
-      assert(w.rows.length);
-      for (const [j,row] of w.rows.entries()) {
-        assert(row.title && row.url.startsWith('https://'));
-        if(j) assert(row.value<=w.rows[j-1].value);
-        if(chart==='canada') {
-          assert.equal(row.days.length,7);
-          assert.equal(row.value,row.days.reduce((n,s)=>n+s,0));
+    const archive=JSON.parse(readFileSync(new URL('../web/data/'+chart+'.json',import.meta.url)));
+    assert(archive.weeks.length);
+    for(const period of availablePeriods(archive)) {
+      const dates=editions(archive,period);
+      for(const [i,w] of dates.entries()) {
+        if(i) assert(w.start>dates[i-1].end);
+        assert.equal(positions(w.rows).size,w.rows.length);
+        assert(w.rows.length);
+        const credits=new Map();
+        for(const row of w.rows) credits.set(identity(row),(credits.get(identity(row)) || 0)+1);
+        for(const [j,row] of w.rows.entries()) {
+          assert(row.title && row.url.startsWith('https://'));
+          assert.equal(Boolean(row.ambiguous),credits.get(identity(row))>1);
+          if(j) assert(row.value<=w.rows[j-1].value);
+          if(chart==='canada') {
+            assert.equal(row.days.length,7);
+            assert.equal(row.value,row.days.reduce((n,s)=>n+s,0));
+          }
         }
       }
     }
@@ -68,4 +75,47 @@ test('first appearances differ from returns, archive results keep the original r
   const data=[{rows:[{title:'Another'},{title:'Émilie'}]},{rows:[{title:'Émilie'}]}];
   assert.deepEqual(searchWeeks(data,' émilie ').map(h=>h.rank),[1,2]);
   assert.deepEqual(searchWeeks(data,'  '),[]);
+});
+test('dated music archive links round trip without changing old weekly links',()=>{
+  for(const path of [
+    '?chart=artists&week=2026-12-07&rank=2',
+    '?chart=recordings&period=year&week=2025-01-01&rank=100',
+    '?chart=releases&period=half_yearly&week=2026-01-01&rank=15',
+  ]) assert.equal(query(state(path)),path);
+  for(const path of ['?chart=artists&period=__proto__','?chart=canada&period=year','?chart=songs&period=month']) {
+    assert.equal(state(path).period,'week');
+  }
+  assert.deepEqual(availablePeriods({weeks}),['week']);
+  const month={start:'2026-11-01',end:'2026-11-30'};
+  assert.equal(periodLabel(month,'month'),'Nov 2026');
+  assert.equal(periodLabel({start:'2026-01-01',end:'2026-06-30'},'half_yearly'),'Jan–Jun 2026');
+  assert.equal(periodLabel({start:'2026-07-01',end:'2026-09-30'},'quarter'),'Jul–Sep 2026');
+  assert.equal(periodLabel({start:'2025-01-01',end:'2025-12-31'},'year'),'2025');
+});
+test('calendar months compare by consecutive dates, preserving a credit through a cover change',()=>{
+  const months=[
+    {start:'2024-02-01',end:'2024-02-29',rows:[{id:'x',identity:'a'}]},
+    {start:'2024-03-01',end:'2024-03-31',rows:[{id:'y',identity:'a'}]},
+    {start:'2024-05-01',end:'2024-05-31',rows:[{id:'y',identity:'a'}]},
+  ];
+  assert.equal(movement(months,1).get('a'),1);
+  assert.equal(historyFor(months,1,'a').run,2);
+  assert.equal(movement(months,2),null);
+  assert.equal(historyFor(months,2,'a').run,1);
+  assert.equal(historyFor(months,2,'a').matches.length,3);
+});
+test('repeated credits retain source ranks but get no movement or guessed links',()=>{
+  const same=[{id:'x',identity:'song',ambiguous:true},{id:'y',identity:'song',ambiguous:true}];
+  const single={id:'z',identity:'song'};
+  const dates=[
+    {start:'2025-01-01',end:'2025-12-31',rows:same},
+    {start:'2026-01-01',end:'2026-12-31',rows:[single]},
+  ];
+  assert.equal(positions(same).get('y'),2);
+  assert.equal(change(1,movement(dates,1).get('song'))[0],'—');
+  assert.equal(historyFor(dates,1,'song').matches.length,1);
+  const archive={weeks:[{rows:same}],periods:{year:dates}};
+  assert.deepEqual(otherPeriods(archive,'week',same[0]),[]);
+  assert.deepEqual(otherPeriods(archive,'year',single),[]);
+  assert.deepEqual(otherPeriods(archive,'month',single),[{period:'year',edition:dates[1],rank:1}]);
 });

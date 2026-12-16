@@ -25,7 +25,7 @@ class RefreshTests(unittest.TestCase):
         self.end = today - timedelta(days=today.weekday() + 1)
         self.valid = archive(self.end)
         for source in [refresh.canada, refresh.music]:
-            collector = patch.object(source, "refresh", side_effect=lambda path: path.write_text(self.valid))
+            collector = patch.object(source, "refresh", side_effect=lambda path, **kw: path.write_text(self.valid))
             self.addCleanup(collector.stop)
             collector.start()
 
@@ -63,6 +63,25 @@ class RefreshTests(unittest.TestCase):
         self.assertTrue(refresh.checked_weeks(path, self.folder / "prior", date(2026, 12, 26)))
         with self.assertRaisesRegex(ValueError, "Stale"):
             refresh.checked_weeks(path, self.folder / "prior", date(2026, 12, 27))
+
+    def test_different_music_weeks_do_not_publish(self):
+        def collect(path, **kwargs):
+            end = self.end - timedelta(days=7 if path.stem == 'releases' else 0)
+            path.write_text(archive(end))
+        with patch.object(refresh.music, "refresh", side_effect=collect):
+            with self.assertRaisesRegex(ValueError, "different weeks"):
+                refresh.refresh(self.folder)
+        self.assertFalse(list(self.folder.iterdir()))
+
+    def test_different_music_years_do_not_publish(self):
+        def collect(path, **kwargs):
+            doc = json.loads(self.valid)
+            doc['periods'] = {'year': [{'end': '2024-12-31' if path.stem=='releases' else '2025-12-31'}]}
+            path.write_text(json.dumps(doc))
+        with patch.object(refresh.music, "refresh", side_effect=collect):
+            with self.assertRaisesRegex(ValueError, "different calendar"):
+                refresh.refresh(self.folder)
+        self.assertFalse(list(self.folder.iterdir()))
 
     def test_second_replace_failure_restores_previous_files(self):
         saved = self.folder / "canada.json"

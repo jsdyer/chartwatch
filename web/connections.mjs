@@ -27,6 +27,8 @@ export function connections(chart, row, end) {
     case 'canada':
       return peakDayLink(row, end);
     case 'artists':
+    case 'recordings':
+    case 'releases':
     case 'songs':
     case 'albums': {
       const artist = chart === 'artists' ? title : by;
@@ -34,8 +36,8 @@ export function connections(chart, row, end) {
       if (artist) {
         links.push(link('Artist in CanCon Atlas', 'cancon-atlas/?' + new URLSearchParams({ q: artist })));
       }
-      if (chart === 'songs') links.push(link('Chart Time Machine', 'charttimemachine/'));
-      else if (chart === 'albums') links.push(link('Albums in Setlist Atlas', 'setlistatlas/#albums'));
+      if (chart === 'songs' || chart === 'recordings') links.push(link('Chart Time Machine', 'charttimemachine/'));
+      else if (chart === 'albums' || chart === 'releases') links.push(link('Albums in Setlist Atlas', 'setlistatlas/#albums'));
       else links.push(link('Setlist Atlas', 'setlistatlas/'));
       return links;
     }

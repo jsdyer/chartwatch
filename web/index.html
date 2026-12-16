@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="{{DESCRIPTION}}">
-  <title>Canadian Weekly Charts, Music, Movies and Books · CoolCode</title>
+  <title>Music Charts and History, Canadian Weekly Charts, Movies and Books · CoolCode</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.mjs"></script>
@@ -16,7 +16,7 @@
   <main id="main">
     <div class="mast">
       <h1><img src="./favicon.svg" width="46" height="46" alt="">{{TITLE}}</h1>
-      <p class="intro">Follow a weekly chart or compare what’s popular in two countries today.</p>
+      <p class="intro">Explore past charts or compare what’s popular in two countries today.</p>
       {{COMMITMENTS}}
     </div>
     <nav id="sections" aria-label="Charts"></nav>
@@ -28,6 +28,7 @@
         </div>
         <div class="controls">
           <label id="typeBox" hidden>Chart<select id="type"></select></label>
+          <label id="periodBox" hidden>Period<select id="period"></select></label>
           <div id="weekly" hidden>
             <button id="older" aria-label="Previous available week">←</button>
             <select id="week" aria-label="Week beginning Monday"></select>
@@ -39,12 +40,18 @@
         </div>
       </div>
       <p id="intro">Daily top-ten appearances earn points. Pick an article to see how it ranked each day.</p>
+      <a id="switchMusic" hidden></a>
       <div id="message" role="status" aria-live="polite"></div>
       <button id="retry" hidden>Try again</button>
       <noscript>This interactive chart needs JavaScript. You can also <a href="https://coolcode.ca/canadapulse/">browse Canada Pulse</a>.</noscript>
       <div id="results" hidden>
         <div class="summary">
-          <label><span class="visually-hidden">Filter this chart</span><input id="filter" type="search" placeholder="Find in this chart" maxlength="150" autocomplete="off"></label>
+          <label><span class="visually-hidden">Filter this chart</span><input id="filter" type="search" placeholder="Find in chart" maxlength="150" autocomplete="off"></label>
+          <form id="jump" hidden>
+            <label for="rankInput" class="visually-hidden">Jump to rank</label>
+            <input id="rankInput" inputmode="numeric" type="number" placeholder="Rank" min="1" required>
+            <button>Go</button>
+          </form>
           <button id="scope" hidden></button>
           <span id="coverage"></span>
           <button id="share">Copy chart link</button>
@@ -59,6 +66,7 @@
           <div id="list">
             <div class="columns" aria-hidden="true"></div>
             <ol id="rows"></ol>
+            <button id="back" hidden>↑ Back to chart controls</button>
             <p id="empty" hidden>No matches in this chart. <button id="clear">Clear search</button></p>
           </div>
           <div id="side"></div>

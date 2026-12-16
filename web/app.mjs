@@ -1,5 +1,6 @@
 import {charts, markets, saved, apple, source, options, gateway, state, query, selectWeek, positions, searchWeeks,
-  movement, historyFor, change, weekLabel, validList} from './model.mjs';
+  movement, historyFor, change, validList, musicArchive, periods, editions, availablePeriods,
+  periodLabel, identity, otherPeriods} from './model.mjs';
 import {connections} from './connections.mjs';
 
 const $ = id=>document.getElementById(id);
@@ -38,6 +39,8 @@ const panel=el('section',undefined,'card');
 panel.id='detail';
 panel.setAttribute('aria-label','Selected entry');
 const current = () => weeks?.[index];
+const unit = () => periods[view.period].toLowerCase();
+const label = edition => periodLabel(edition,view.period);
 function go(next) {
   history.pushState(null,'',query(next));
   load();
@@ -45,22 +48,43 @@ function go(next) {
 function openWeek(i) {
   if(weeks?.[i]) go({...view, week:weeks[i].start,rank:1});
 }
-$('type').onchange=()=>go({...view,chart:$('type').value, country:markets[view.country]?view.country:'ca'});
+$('type').onchange=()=>go({...view,chart:$('type').value,rank:1,country:markets[view.country]?view.country:'ca'});
 $('country').onchange=()=>go({...view,country:$('country').value,compare:view.compare===$('country').value?view.country:view.compare});
 $('compare').onchange=()=>go({...view,compare:$('compare').value});
+$('period').onchange=()=>go({...view,period:$('period').value,week:'',rank:1});
 $('week').onchange=()=>openWeek(+$('week').value);
 $('older').onclick=()=>openWeek(index-1);
 $('newer').onclick=()=>openWeek(index+1);
 $('latest').onclick=()=>openWeek(weeks.length-1);
+function showRank(rank) {
+  const button=$('rows').children[rank-1].firstElementChild;
+  button.focus({preventScroll:true});
+  button.scrollIntoView({block:small.matches?'start':'center'});
+}
+$('jump').onsubmit=e=>{
+  e.preventDefault();
+  const rank=$('rankInput').valueAsNumber;
+  if(!Number.isInteger(rank) || !rows[rank-1]) return;
+  $('filter').value='';
+  $('searchResults').hidden=true;
+  filter();
+  select(rank);
+  showRank(rank);
+};
+$('back').onclick=()=>{
+  $('filter').focus({preventScroll:true});
+  $('sections').scrollIntoView();
+};
 $('filter').oninput=()=>{ $('searchResults').hidden=true; filter(); };
 $('scope').onclick=()=>{
   if(!$('searchResults').hidden) { $('searchResults').hidden=true; filter(); return; }
   hits=searchWeeks(weeks,$('filter').value);
   $('layout').hidden=true;
   $('searchResults').hidden=false;
-  $('scope').textContent='Back to this week';
-  $('matchCount').textContent=hits.length+' matching '+(hits.length===1?'entry':'entries')+' across '+weeks.length+' saved weeks';
+  $('scope').textContent='Back to this '+unit();
+  $('matchCount').textContent=hits.length+' matching '+(hits.length===1?'entry':'entries')+' across '+weeks.length+' saved '+unit()+'s';
   $('matches').replaceChildren();
+  $('moreMatches').textContent='Show more '+unit()+'s';
   moreHits();
 };
 $('moreMatches').onclick=moreHits;
@@ -68,8 +92,8 @@ function moreHits() {
   const start=$('matches').children.length;
   for(const {week,row,rank} of hits.slice(start,start+25)) {
     const li=el('li'), a=el('a');
-    a.href=query({chart:view.chart,week:week.start,rank});
-    a.append(el('span',weekLabel(week)),el('strong','#'+rank+' · '+row.title));
+    a.href=query({...view,week:week.start,rank});
+    a.append(el('span',label(week)),el('strong','#'+rank+' · '+row.title+(row.subtitle?' · '+row.subtitle:'')));
     li.append(a);
     $('matches').append(li);
   }
@@ -95,7 +119,7 @@ function controls() {
     if(name===family) a.setAttribute('aria-current','page');
     else a.removeAttribute('aria-current');
   }
-  $('weekly').hidden=true;
+  $('weekly').hidden=$('periodBox').hidden=true;
   $('scope').hidden=true;
   $('typeBox').hidden=options(chart).length===1;
   $('type').replaceChildren(...options(chart).map(k=>new Option(charts[k][1],k,false,chart===k)));
@@ -103,19 +127,27 @@ function controls() {
   $('country').replaceChildren(...Object.entries(markets).map(([k,v])=>new Option(v,k,false,k===country)));
   $('compare').replaceChildren(new Option('Off',''),...Object.entries(markets).filter(([k])=>k!==country)
     .map(([k,v])=>new Option(v,k,false,k===compare)));
-  $('tag').textContent=saved(chart)?'Weekly archive · '+(chart==='canada'?'Canada':'Global') :
+  const past=musicArchive(chart);
+  $('switchMusic').hidden=!past && provider!=='Apple Music';
+  $('switchMusic').textContent=past ? 'See today’s Apple Music charts →' : 'Explore past ListenBrainz charts →';
+  const alternate=past ? (chart==='releases'?'albums':'songs') : (chart==='albums'?'releases':'recordings');
+  $('switchMusic').href=query(state('?chart='+alternate));
+  $('tag').textContent=past?'ListenBrainz · Global archive':chart==='canada'?'Weekly archive · Canada':
     provider+' · '+(apple(chart)?'Current':'Global · This week');
   $('heading').textContent=chart==='canada'?'What Canada reads on Wikipedia':
-    chart==='artists'?'Most played on ListenBrainz':
+    past?'Most played '+title.toLowerCase():
     apple(chart)?title+' in '+markets[country] : 'Trending '+title.toLowerCase().replace('trending ','').replace('tv ','TV ');
   $('intro').textContent=chart==='canada'?'Each day, the top article earns 10 points, the second earns 9, down to 1 for tenth. Select a title for its daily ranks.':
-    chart==='artists'?'Plays reported by the worldwide ListenBrainz community. Each row is an artist credit. The same name can appear under more than one credit.':
+    past?'Ranked by plays from ListenBrainz listeners worldwide. '+
+      (chart==='artists'?'The same artist can appear under different credits.':
+       chart==='recordings'?'A song can rank separately on different releases.':
+       'Releases include albums, singles and EPs. Different editions can rank separately.'):
     apple(chart)?'Current Apple storefront rankings. Compare the same item in two countries. These lists change throughout the day.':
     provider==='TMDB'?'TMDB’s weekly trending list measures interest in titles. It doesn’t count streams or ticket sales.':
     'Books trending worldwide on Open Library this week. Select a title to look it up in Book Graveyard.';
   $('explanation').textContent=chart==='canada'?
     'We add up points for each Wikipedia article from Canada Pulse’s daily lists of pages read in Canada. A perfect week earns 70 points. These are chart points, not pageviews. We skip utility pages, count language editions separately and use source order for tied daily positions. Weekly ties go to more days listed, then the highest daily placement, then article ID. Only complete Monday to Sunday weeks in UTC are included. “New” means a first appearance in our saved charts. “Back” marks a return after a week away.':
-    chart==='artists'?'Each play is a listen submitted to ListenBrainz. We preserve its order and keep artist credits without a MusicBrainz ID separate from linked credits. This chart describes one listening community. We compare adjacent Monday to Sunday weeks in UTC. “New” marks the first time a credit appears in our archive. “Back” marks a return.':
+    past?'ListenBrainz counts plays reported by its community and may cap counts. We keep its published order, including separate credits, editions and repeated entries with different cover art. We only compare consecutive periods of the same type, such as one calendar month and the next. Weeks run Monday to Sunday in UTC. “New” means a first saved appearance. “Back” marks a return. We skip comparisons when a credit has multiple possible matches.':
     apple(chart)?'We show Apple’s published order for the chosen store. Country refers to the storefront, not the artist’s or creator’s nationality. We match by Apple ID, so distinct editions can differ. A dash means that ID was absent from the other list. We don’t archive these lists. © Apple Inc. All rights reserved.':
     'This list follows '+provider+'’s own order for the week. It can change between visits. CoolCode keeps a temporary copy for 15 minutes and does not build a historical archive.';
   $('credits').hidden=provider!=='TMDB';
@@ -152,20 +184,42 @@ async function load() {
     if(signal!==job.signal) return;
     const notices=[];
     if(saved(chart)) {
-      weeks=data.weeks;
+      const choices=availablePeriods(data);
+      if(!choices.includes(view.period)) {
+        view.period=choices[0];
+        view.week='';
+        view.rank=1;
+        notices.push('That period isn’t available. Showing the latest saved chart.');
+      }
+      weeks=editions(data,view.period);
       index=selectWeek(weeks,view.week);
-      if(view.week && view.week!==current().start) notices.push('That week isn’t available. Showing the latest complete week.');
+      if(view.week && view.week!==current().start) {
+        notices.push('That '+unit()+' isn’t available. Showing the latest complete '+unit()+'.');
+        view.rank=1;
+      }
       view.week=current().start;
       rows=current().rows;
       previous=movement(weeks,index);
-      if(!previous) notices.push(index===0?'First saved week. Changes will appear with the next weekly chart.':'The previous week is missing, so changes are unavailable.');
-      $('weekly').hidden=false;
-      $('week').replaceChildren(...weeks.map((w,i)=>new Option(weekLabel(w),i,false,index===i)).reverse());
+      if(rows.some(row=>row.ambiguous)) {
+        $('intro').append(' “Repeated credit” marks separate positions with different cover art.');
+      }
+      if(index>0 && !previous) notices.push('We have no chart for the previous '+unit()+', so changes are unavailable.');
+      $('periodBox').hidden=choices.length<2;
+      $('period').replaceChildren(...choices.map(k=>{
+        const dates=editions(data,k);
+        const caption=periods[k]+(dates.length===1?' · '+periodLabel(dates[0],k):'');
+        return new Option(caption,k,false,k===view.period);
+      }));
+      $('weekly').hidden=weeks.length===1;
+      $('week').setAttribute('aria-label','Choose a '+unit());
+      $('older').setAttribute('aria-label','Previous available '+unit());
+      $('newer').setAttribute('aria-label','Next available '+unit());
+      $('week').replaceChildren(...weeks.map((w,i)=>new Option(label(w),i,false,index===i)).reverse());
       $('older').disabled=!index;
       $('latest').disabled=$('newer').disabled=index===weeks.length-1;
-      $('coverage').textContent=weeks.length+' saved week'+(weeks.length===1?'':'s')+' · '+new Date(weeks[0].start).toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'})+' onward';
-      if(weeks.length===1) $('coverage').textContent='1 saved week';
-      if(Date.now()-Date.parse(weeks.at(-1).end)>14*86400000) notices.push('These saved weeks may be out of date.');
+      $('coverage').textContent='Top '+rows.length+' · '+(weeks.length===1?label(current()):
+        weeks.length+' saved '+unit()+'s · '+new Date(weeks[0].start).toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'})+' onward');
+      if(view.period==='week' && Date.now()-Date.parse(weeks.at(-1).end)>14*86400000) notices.push('These saved weeks may be out of date.');
       archive.set(chart,data);
     } else {
       rows=data.rows;
@@ -178,17 +232,35 @@ async function load() {
         $('coverage').textContent=matches+' of '+rows.length+' also in the '+markets[compare]+' top '+second.rows.length;
       }
       if(!other) $('coverage').textContent='Top '+rows.length+' · Current list';
+      if(source(chart)==='Apple Music') {
+        for(const list of [data,second]) {
+          if(list && list.rows.length<100) notices.push('Apple returned a shorter list for '+markets[list.country]+' (Top '+list.rows.length+').');
+        }
+      }
     }
-    const src=chart==='canada'?'https://coolcode.ca/canadapulse/':chart==='artists'?
-      'https://api.listenbrainz.org/1/stats/sitewide/artists?range=week&count=100':data.source;
-    $('stamp').replaceChildren(link(chart==='canada'?'Canada Pulse · Wikimedia ↗':source(chart)+' ↗',src),
-      ' · '+(apple(chart)?markets[country]+' · ':'')+'Checked '+fmtTime(data.checked));
+    const src=chart==='canada'?'https://coolcode.ca/canadapulse/':musicArchive(chart)?
+      current().source || 'https://api.listenbrainz.org/1/stats/sitewide/'+chart+'?range='+view.period+'&count='+rows.length : data.source;
+    const sourceTitle=chart==='canada'?'Canada Pulse · Wikimedia':musicArchive(chart)?'Latest ListenBrainz feed':source(chart);
+    $('stamp').replaceChildren(link(sourceTitle+' ↗',src),
+      ' · '+(apple(chart)?markets[country]+' · ':'')+'Checked '+fmtTime(current()?.checked || data.checked));
+    if(musicArchive(chart)) {
+      const file=el('a','Saved charts (JSON)');
+      file.href='./data/'+chart+'.json';
+      $('stamp').append(' · ',file);
+    }
     if(second) $('stamp').append(' · ',link(markets[compare]+' ↗',second.source),' · Checked '+fmtTime(second.checked));
     if(!saved(chart)) $('stamp').append(' · Links reopen the current chart.');
+    if(!rows[view.rank-1]) {
+      notices.push('That rank isn’t available in this chart. Showing #1.');
+      view.rank=1;
+    }
     $('message').textContent=notices.join(' ');
-    if(!rows[view.rank-1]) view.rank=1;
+    $('jump').hidden=rows.length<=20;
+    $('rankInput').max=String(rows.length);
+    $('rankInput').value='';
     render();
     $('results').hidden=false;
+    if(view.rank>1) showRank(view.rank);
   } catch(e) {
     if(signal!==job.signal) return;
     $('message').textContent=e.message==='429'?'Please wait a few minutes before loading another chart.':
@@ -210,7 +282,7 @@ function render() {
   $('list').className='cols'+labels.length;
   $('rows').replaceChildren();
   const earlier=new Set();
-  if(previous) for(const w of weeks.slice(0,index)) for(const r of w.rows) earlier.add(r.id);
+  if(previous) for(const w of weeks.slice(0,index)) for(const r of w.rows) if(!r.ambiguous) earlier.add(identity(r));
   rows.forEach((row,i)=>{
     const rank=i+1;
     const li=el('li');
@@ -219,10 +291,12 @@ function render() {
     const title=el('bdi',row.title);
     text.append(title);
     if(row.subtitle && (chart!=='canada' || row.subtitle!=='English Wikipedia')) text.append(el('small',row.subtitle));
+    if(row.release) text.append(el('small',row.release,'release'));
+    if(row.ambiguous) text.append(el('small','Repeated credit','duplicate'));
     button.append(el('span',rank,'rank'),text);
     let note='';
     if(previous) {
-      const [symbol,description,colour]=change(rank,previous.get(row.id),earlier.has(row.id));
+      const [symbol,description,colour]=change(rank,row.ambiguous?null:previous.get(identity(row)),earlier.has(identity(row)));
       const delta=el('span',symbol,'delta '+colour);
       delta.title=note=description;
       button.append(delta);
@@ -237,12 +311,12 @@ function render() {
       button.append(el('span',position?'#'+position:'—','value'));
       note=markets[compare]+' '+(position?'rank '+position:'outside this list');
     }
-    button.setAttribute('aria-label',[markets[country], 'Rank '+rank,row.title,row.subtitle,note].filter(Boolean).join(', '));
+    button.setAttribute('aria-label',[markets[country], 'Rank '+rank,row.title,row.subtitle,row.release,row.ambiguous && 'Repeated credit',note].filter(Boolean).join(', '));
     button.setAttribute('aria-controls','detail');
     button.onclick=()=>{
       const before=button.getBoundingClientRect().top;
       select(rank);
-      if(small.matches) window.scrollBy(0,button.getBoundingClientRect().top-Math.min(before,90));
+      if(small.matches) window.scrollBy(0,button.getBoundingClientRect().top-Math.max(54,Math.min(before,90)));
     };
     li.append(button);
     $('rows').append(li);
@@ -258,13 +332,14 @@ function filter() {
   const search=$('filter').value.trim().toLocaleLowerCase();
   $('layout').hidden=false;
   $('scope').hidden=!search || !weeks || weeks.length<2;
-  $('scope').textContent='Search all weeks';
+  $('scope').textContent='Search all '+unit()+'s';
   const items=Array.from($('rows').children);
   let first;
   items.forEach((li,i)=>{
-    li.hidden=![rows[i].title,rows[i].subtitle].join(' ').toLocaleLowerCase().includes(search);
+    li.hidden=![rows[i].title,rows[i].subtitle,rows[i].release].join(' ').toLocaleLowerCase().includes(search);
     if(!li.hidden && !first) first=i+1;
   });
+  $('back').hidden=rows.length<=20 || !!search;
   panel.hidden=!first;
   $('empty').hidden=!!first;
   if(first && items[view.rank-1].hidden) select(first);
@@ -276,18 +351,23 @@ function select(rank) {
   if(saved(chart) && (new URLSearchParams(location.search).has('week') || rank>1)) history.replaceState(null,'',query(view));
   Array.from($('rows').children).forEach((li,i)=>li.firstElementChild.setAttribute('aria-pressed',String(i+1===rank)));
   panel.replaceChildren();
+  panel.scrollTop=0;
   const kicker=el('p',undefined,'kicker');
-  kicker.append(el('strong','#'+rank), current()?weekLabel(current()):markets[view.country] || source(chart));
+  kicker.append(el('strong','#'+rank), current()?label(current()):markets[view.country] || source(chart));
   panel.append(kicker);
   const name=el('h3');
   name.append(el('bdi',row.title));
   panel.append(name);
   if(row.subtitle) panel.append(el('p',row.subtitle,'credit'));
+  if(row.release) panel.append(el('p','From '+row.release,'credit'));
   if(current()) {
-    const {matches,peak,run}=historyFor(weeks,index,row.id);
-    if(previous) {
-      const old=previous.get(row.id);
-      panel.append(el('p',old?'Last week at #'+old+'.':'Outside last week’s top '+previous.size+'.','movement'));
+    const {matches,peak,run}=historyFor(weeks,index,identity(row));
+    const old=previous?.get(identity(row));
+    if(row.creditNote && !row.ambiguous) panel.append(el('p',row.creditNote,'credit'));
+    if(row.ambiguous || old===null) {
+      panel.append(el('p',(row.ambiguous && row.creditNote ? row.creditNote : 'Multiple entries share this credit.')+' We can’t reliably compare ranks.','movement'));
+    } else if(previous) {
+      panel.append(el('p',old?'Last '+unit()+' at #'+old+'.':'Outside the previous top '+weeks[index-1].rows.length+'.','movement'));
     }
     if(row.days) {
       const daily=el('div',undefined,'daily');
@@ -303,29 +383,42 @@ function select(rank) {
       const caption=row.value+' of 70 points'+(row.days.includes(0)?' · Dash = outside the daily top 10':'');
       panel.append(el('p',caption,'caption'));
     } else panel.append(el('p',row.value.toLocaleString('en-CA')+' community plays'));
-    if(index>0) {
+    if(index>0 && !row.ambiguous && old!==null) {
       const stats=el('p',undefined,'stats');
-      const appearances=matches.length+' week'+(matches.length===1?'':'s')+' listed';
+      const appearances=matches.length+' '+unit()+(matches.length===1?'':'s')+' listed';
       stats.append('Peak #'+peak+' · '+appearances);
-      if(run>1) stats.append(' · '+run+' weeks straight at #1');
-      stats.append(el('small','Across saved weeks through '+current().end));
+      if(run>1) stats.append(' · '+run+' '+unit()+'s straight at #1');
+      stats.append(el('small','Across saved '+unit()+'s through '+current().end));
       panel.append(stats);
       if(matches.length>1) {
         const more=el('details');
-        more.append(el('summary','Other weeks on this chart'));
+        more.append(el('summary','Other '+unit()+'s on this chart'));
         for(const m of matches.slice(1)) {
-          const a=el('a',weekLabel(m)+' · #'+m.rank);
-          a.href=query({chart,week:m.start,rank:m.rank});
+          const a=el('a',label(m)+' · #'+m.rank);
+          a.href=query({...view,week:m.start,rank:m.rank});
           more.append(a);
         }
         panel.append(more);
+      }
+    }
+    if(musicArchive(chart)) {
+      const related=otherPeriods(archive.get(chart),view.period,row);
+      if(related.length) {
+        const dates=el('div',undefined,'also');
+        dates.append(el('h4','Also charted'));
+        for(const {period,edition,rank} of related) {
+          const a=el('a',periodLabel(edition,period)+' · #'+rank);
+          a.href=query({chart,period,week:edition.start,rank});
+          dates.append(a);
+        }
+        panel.append(dates);
       }
     }
   } else if(other) {
     panel.append(el('p',other.has(row.id)?'#'+other.get(row.id)+' in '+markets[compare]:'Outside the '+markets[compare]+' top '+other.size));
   }
   const links=el('div',undefined,'links');
-  links.append(link('Open on '+(chart==='canada'?'Wikipedia':chart==='artists'?'MusicBrainz':source(chart))+' ↗',row.url));
+  links.append(link('Open on '+(chart==='canada'?'Wikipedia':musicArchive(chart)?'MusicBrainz':source(chart))+' ↗',row.url));
   for(const l of connections(chart,row,current()?.end)) links.append(link(l.label+' →',l.url));
   if(other) {
     const swap=el('a','View the '+markets[compare]+' chart →');

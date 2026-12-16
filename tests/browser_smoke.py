@@ -33,7 +33,13 @@ def mock(route):
     headers = {'Access-Control-Allow-Origin': '*'}
     if country == 'gb':
         return route.fulfill(status=504, headers=headers, json={})
-    ids = ['2', '1', '3'] if country == 'us' else ['1', '2', '4']
+    if key in ('songs','albums'):
+        ids = list(map(str, range(1, 51 if country=='fr' else 101)))
+        if country=='us':
+            ids[:2]=['2','1']
+            ids[-1]='200'
+    else:
+        ids = ['2', '1', '3'] if country == 'us' else ['1', '2', '4']
     return route.fulfill(headers=headers, json={
         'chart': key, 'country': country, 'source': 'https://example.org/',
         'checked': '2026-12-11T00:00:00Z',
@@ -77,22 +83,80 @@ def check(page, base, width):
     assert page.locator('.entry').first.is_visible()
     page.click('#latest')
     page.wait_for_function("document.querySelector('#newer').disabled")
-    page.get_by_role('link', name='Artists', exact=True).click()
+    page.get_by_role('link', name='Music archive', exact=True).click()
     page.wait_for_selector('#detail a[href*="musicbrainz.org"]')
     assert not page.locator('.daily').count()
     fits(page)
-    page.get_by_role('link', name='Music', exact=True).click()
+    assert page.locator('#rows .entry').count()==100
+    assert 'Top 100' in page.inner_text('#coverage')
+    assert page.locator('#period option').count() == 5
+    page.screenshot(path=out / f'archive-{width}.png')
+    page.select_option('#type','recordings')
+    page.wait_for_function("document.querySelector('#heading').textContent.includes('recordings') && !document.querySelector('#results').hidden")
+    assert 'cancon-atlas' in page.locator('#detail .links a').nth(1).get_attribute('href')
+    recordings = json.loads((ROOT / 'dist/data/recordings.json').read_bytes())
+    latest = recordings['weeks'][-1]['rows']
+    duplicates = [i for i, row in enumerate(latest) if row.get('ambiguous')]
+    assert page.locator('#rows .duplicate').count() == len(duplicates)
+    if duplicates:
+        page.locator('.entry').nth(duplicates[0]).click()
+        assert 'compare ranks' in page.locator('#detail .movement').inner_text()
+        assert not page.locator('#detail .also, #detail .stats').count()
+    for period in ('month', 'quarter', 'half_yearly', 'year'):
+        page.select_option('#period', period)
+        page.wait_for_function('''period => new URLSearchParams(location.search).get("period") === period &&
+                               !document.querySelector("#results").hidden''', arg=period)
+        expected = recordings['periods'][period][-1]
+        assert page.locator('.entry').count() == len(expected['rows'])
+        assert page.inner_text('#detail h3') == expected['rows'][0]['title']
+        assert expected['start'][:4] in page.inner_text('#detail .kicker')
+        fits(page)
+    annual = recordings['periods']['year'][-1]
+    page.fill('#rankInput','100')
+    page.press('#rankInput','Enter')
+    page.wait_for_selector('.entry[aria-pressed=true] .rank')
+    assert page.inner_text('#detail h3')==annual['rows'][99]['title']
+    assert 'rank=100' in page.url and 'period=year' in page.url and annual['start'] in page.url
+    assert page.locator('.entry').last.evaluate('b=>b===document.activeElement')
+    assert 0 <= page.locator('#detail h3').bounding_box()['y'] < 900
+    fits(page)
+    page.reload()
+    page.wait_for_selector('#detail h3')
+    assert page.inner_text('#detail .kicker strong')=='#100'
+    page.click('#back')
+    assert page.locator('#filter').evaluate('x=>x===document.activeElement')
+    page.select_option('#type','releases')
+    page.wait_for_function("document.querySelector('#heading').textContent.includes('releases') && !document.querySelector('#results').hidden")
+    assert page.locator('#period').input_value()=='year'
+    assert 'chart=albums' in page.locator('#switchMusic').get_attribute('href')
+    fits(page)
+    page.click('#switchMusic')
     page.wait_for_selector('#country')
+    assert page.locator('#type').input_value() == 'albums'
+    assert 'chart=releases' in page.locator('#switchMusic').get_attribute('href')
+    page.get_by_role('link', name='Music', exact=True).click()
+    page.wait_for_function("document.querySelector('#type').value === 'songs'")
     page.select_option('#compare','us')
     page.wait_for_selector('#rows .value')
     assert page.locator('#rows .value').first.inner_text() == '#2'
-    assert '2 of 3' in page.inner_text('#coverage')
+    assert '99 of 100' in page.inner_text('#coverage')
     assert page.locator('#rows script').count() == 0
     fits(page)
     page.select_option('#compare','gb')
     page.wait_for_selector('#retry')
     assert 'Showing Canada' in page.inner_text('#message')
-    assert page.locator('.entry').count() == 3
+    assert page.locator('.entry').count() == 100
+    page.select_option('#compare','fr')
+    page.wait_for_function("document.querySelector('#message').textContent.includes('Top 50')")
+    assert page.locator('.entry').count() == 100
+    page.fill('#rankInput','77')
+    page.press('#rankInput','Enter')
+    assert page.inner_text('#detail h3')=='Track <script> 77'
+    assert 'top 50' in page.inner_text('#detail')
+    assert 'rank=' not in page.url
+    page.click('#back')
+    fits(page)
+
     page.select_option('#country','gb')
     page.wait_for_function("document.querySelector('#message').textContent.includes('unavailable right now')")
     assert not page.locator('#results').is_visible()

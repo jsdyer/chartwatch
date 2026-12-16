@@ -33,7 +33,7 @@ class MusicTests(unittest.TestCase):
     def test_utc_dates_and_separate_credits_with_same_name(self):
         week = music.edition(report(), CHECK)
         self.assertEqual((week["start"], week["end"]), ("2024-01-01", "2024-01-07"))
-        self.assertEqual(len(week["rows"]), 50)
+        self.assertEqual(len(week["rows"]), 100)
         artist, other = week["rows"][:2]
         self.assertEqual(artist["id"], MBID)
         self.assertNotEqual(artist["id"], other["id"])
