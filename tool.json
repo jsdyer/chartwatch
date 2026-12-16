@@ -1,16 +1,16 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "chartwatch",
+  "title": "Chart Watch",
+  "description": "See which Wikipedia articles climbed in Canada, follow global music listening and compare current songs, podcasts, books and apps across countries.",
+  "category": "media",
+  "tags": ["charts", "music", "trending", "Canada", "Wikipedia", "ListenBrainz", "movies", "TV", "apps", "podcasts", "books", "weekly rankings", "Apple Music"],
+  "icon": "chart-no-axes-combined",
+  "url": "/chartwatch/",
+  "source": "https://github.com/jsdyer/chartwatch",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "mixed",
+    "detail": "Weekly charts from Canada Pulse’s Wikimedia archive and ListenBrainz, plus current Apple, TMDB and Open Library rankings on request."
   }
 }

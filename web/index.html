@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="en-CA" data-theme="forest">
+<html lang="en-CA" data-theme="cobalt">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="{{DESCRIPTION}}">
-  <title>{{TITLE}} · CoolCode</title>
+  <title>Canadian Weekly Charts, Music, Movies and Books · CoolCode</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.mjs"></script>
   {{VISIT_COUNTER}}
@@ -13,27 +14,74 @@
   <a class="skip" href="#main">Skip to content</a>
   <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; instructions ↗</a></header>
   <main id="main">
-    <h1>{{TITLE}}</h1>
-    <p class="intro">{{DESCRIPTION}}</p>
-    {{COMMITMENTS}}
-    <section aria-labelledby="example-title">
-      <h2 id="example-title">Remove duplicate lines</h2>
-      <p>Edit the city names or paste your own list, one item per line. The first copy of each line keeps its place.</p>
-      <p id="status" role="status" aria-live="polite">3 unique lines. 1 duplicate removed.</p>
-      <div class="panels">
-        <div><label for="input">Original lines</label><textarea id="input" rows="5" maxlength="100000" spellcheck="false" placeholder="Paste one item per line">Halifax
-Langley
-Halifax
-Vancouver</textarea></div>
-        <div><label for="output">Cleaned lines</label><textarea id="output" rows="5" readonly spellcheck="false">Halifax
-Langley
-Vancouver</textarea></div>
+    <div class="mast">
+      <h1><img src="./favicon.svg" width="46" height="46" alt="">{{TITLE}}</h1>
+      <p class="intro">Follow a weekly chart or compare what’s popular in two countries today.</p>
+      {{COMMITMENTS}}
+    </div>
+    <nav id="sections" aria-label="Charts"></nav>
+    <section class="board" aria-labelledby="heading">
+      <div class="toolbar">
+        <div>
+          <p class="tag" id="tag">Weekly archive · Canada</p>
+          <h2 id="heading">What Canada reads on Wikipedia</h2>
+        </div>
+        <div class="controls">
+          <label id="typeBox" hidden>Chart<select id="type"></select></label>
+          <div id="weekly" hidden>
+            <button id="older" aria-label="Previous available week">←</button>
+            <select id="week" aria-label="Week beginning Monday"></select>
+            <button id="newer" aria-label="Next available week">→</button>
+            <button id="latest">Latest</button>
+          </div>
+          <label id="marketBox" hidden>Storefront<select id="country"></select></label>
+          <label id="compareBox" hidden>Compare with<select id="compare"></select></label>
+        </div>
       </div>
-      <div class="actions"><button id="sample" type="button">Restore example</button><button id="clear" type="button">Clear</button><button id="copy" type="button" hidden>Copy result</button></div>
-      <noscript><p>This tool needs JavaScript to process your text. The source is available above.</p></noscript>
+      <p id="intro">Daily top-ten appearances earn points. Pick an article to see how it ranked each day.</p>
+      <div id="message" role="status" aria-live="polite"></div>
+      <button id="retry" hidden>Try again</button>
+      <noscript>This interactive chart needs JavaScript. You can also <a href="https://coolcode.ca/canadapulse/">browse Canada Pulse</a>.</noscript>
+      <div id="results" hidden>
+        <div class="summary">
+          <label><span class="visually-hidden">Filter this chart</span><input id="filter" type="search" placeholder="Find in this chart" maxlength="150" autocomplete="off"></label>
+          <button id="scope" hidden></button>
+          <span id="coverage"></span>
+          <button id="share">Copy chart link</button>
+          <span id="copied" role="status"></span>
+        </div>
+        <div id="searchResults" hidden>
+          <div id="matchCount" role="status"></div>
+          <ol id="matches"></ol>
+          <button id="moreMatches" hidden>Show more weeks</button>
+        </div>
+        <div class="layout" id="layout">
+          <div id="list">
+            <div class="columns" aria-hidden="true"></div>
+            <ol id="rows"></ol>
+            <p id="empty" hidden>No matches in this chart. <button id="clear">Clear search</button></p>
+          </div>
+          <div id="side"></div>
+        </div>
+        <p id="stamp"></p>
+      </div>
+      <details id="method">
+        <summary>How does this chart work?</summary>
+        <div id="explanation"></div>
+      </details>
+      <div id="credits" hidden>
+        <a href="https://www.themoviedb.org/"><img src="./tmdb.svg" alt="TMDB" width="124" height="16"></a>
+        This product uses the TMDB API but is not endorsed or certified by TMDB.
+      </div>
+    </section>
+    <section id="more" aria-label="Explore other charts">
+      <h2>Keep exploring</h2>
+      <a href="https://coolcode.ca/charttimemachine/">Canada’s past number ones ↗</a>
+      <a href="https://coolcode.ca/canadapulse/">Daily Wikipedia trends ↗</a>
+      <a href="https://coolcode.ca/screenradar/">Find a film or TV show ↗</a>
     </section>
     <!-- common-use-links -->
-    <aside aria-label="Privacy"><strong>Stays on your device.</strong> The browser processes your text in this tab. Reloading clears it.</aside>
+    <aside aria-label="Privacy">Search stays on your device. Current lists send only the chart and storefront selection to CoolCode’s chart service. Follow a source link to visit that provider.</aside>
   </main>
   <footer>Part of <a href="https://coolcode.ca/">the CoolCode collection</a>. {{ISSUE_LINK}}</footer>
 </body>

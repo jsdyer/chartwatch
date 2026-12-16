@@ -1,0 +1,320 @@
+{
+  "checked": "2026-12-16T07:25:59Z",
+  "weeks": [
+    {
+      "start": "2026-12-07",
+      "end": "2026-12-13",
+      "rows": [
+        {
+          "title": "BTS",
+          "value": 533871,
+          "id": "0d79fe8e-ba27-4859-bb8c-2f255f346853",
+          "url": "https://musicbrainz.org/artist/0d79fe8e-ba27-4859-bb8c-2f255f346853"
+        },
+        {
+          "title": "CODE KUNST, Jung Kook",
+          "value": 120443,
+          "id": "name-43672de21689fc4519a9db485fb1b7592ca9c3e49190329c8a5cff0d371edc37",
+          "subtitle": "Unlinked artist credit",
+          "url": "https://musicbrainz.org/search?query=CODE+KUNST%2C+Jung+Kook&type=artist&method=indexed"
+        },
+        {
+          "title": "Agust D",
+          "value": 97378,
+          "id": "f09d2950-e3c6-47b2-b21c-2bad2cd3f616",
+          "url": "https://musicbrainz.org/artist/f09d2950-e3c6-47b2-b21c-2bad2cd3f616"
+        },
+        {
+          "title": "Die drei ???",
+          "value": 63701,
+          "id": "e028fab5-39ae-4ed9-b8c2-c4344d88b171",
+          "url": "https://musicbrainz.org/artist/e028fab5-39ae-4ed9-b8c2-c4344d88b171"
+        },
+        {
+          "title": "CODE KUNST",
+          "value": 54614,
+          "id": "name-006f0b0a32dcfa9cc9af411dc094a7ad43be8ff6309848dd4a06bdeca4fd1ebc",
+          "subtitle": "Unlinked artist credit",
+          "url": "https://musicbrainz.org/search?query=CODE+KUNST&type=artist&method=indexed"
+        },
+        {
+          "title": "Jung Kook",
+          "value": 53501,
+          "id": "23c8056b-ee13-4cfc-a772-2f5292e35bb5",
+          "url": "https://musicbrainz.org/artist/23c8056b-ee13-4cfc-a772-2f5292e35bb5"
+        },
+        {
+          "title": "V",
+          "value": 51307,
+          "id": "83096042-3785-481e-8843-dee69f1aad12",
+          "url": "https://musicbrainz.org/artist/83096042-3785-481e-8843-dee69f1aad12"
+        },
+        {
+          "title": "j‐hope",
+          "value": 47593,
+          "id": "b3977da4-f899-4328-921b-ecc599a5618a",
+          "url": "https://musicbrainz.org/artist/b3977da4-f899-4328-921b-ecc599a5618a"
+        },
+        {
+          "title": "Jin",
+          "value": 43524,
+          "id": "09720eec-3871-49d5-932d-eb7542768cd3",
+          "url": "https://musicbrainz.org/artist/09720eec-3871-49d5-932d-eb7542768cd3"
+        },
+        {
+          "title": "RM",
+          "value": 42988,
+          "id": "58f1e354-ecbc-4fd3-aa25-97eb1d9bd8b9",
+          "url": "https://musicbrainz.org/artist/58f1e354-ecbc-4fd3-aa25-97eb1d9bd8b9"
+        },
+        {
+          "title": "RM, Youjeen",
+          "value": 40991,
+          "id": "name-60cd6be2b3724a5c101555c8648fad04aead863c4da607675badc5691803fcbc",
+          "subtitle": "Unlinked artist credit",
+          "url": "https://musicbrainz.org/search?query=RM%2C+Youjeen&type=artist&method=indexed"
+        },
+        {
+          "title": "Linkin Park",
+          "value": 40114,
+          "id": "f59c5520-5f46-4d2c-b2c4-822eabf53419",
+          "url": "https://musicbrainz.org/artist/f59c5520-5f46-4d2c-b2c4-822eabf53419"
+        },
+        {
+          "title": "BTS",
+          "value": 38332,
+          "id": "name-7fbb9405837478f1c4b922419843648e349afc1a6c0d87ba6875f9ec72ad4d00",
+          "subtitle": "Unlinked artist credit",
+          "url": "https://musicbrainz.org/search?query=BTS&type=artist&method=indexed"
+        },
+        {
+          "title": "Radiohead",
+          "value": 34832,
+          "id": "a74b1b7f-71a5-4011-9441-d0b5e4122711",
+          "url": "https://musicbrainz.org/artist/a74b1b7f-71a5-4011-9441-d0b5e4122711"
+        },
+        {
+          "title": "Ye",
+          "value": 28971,
+          "id": "164f0d73-1234-4e2c-8743-d77bf2191051",
+          "url": "https://musicbrainz.org/artist/164f0d73-1234-4e2c-8743-d77bf2191051"
+        },
+        {
+          "title": "Jimin",
+          "value": 28367,
+          "id": "d2582c77-6b0f-4b2f-802f-8f3cad1a5fec",
+          "url": "https://musicbrainz.org/artist/d2582c77-6b0f-4b2f-802f-8f3cad1a5fec"
+        },
+        {
+          "title": "Taylor Swift",
+          "value": 27780,
+          "id": "20244d07-534f-4eff-b4d4-930878889970",
+          "url": "https://musicbrainz.org/artist/20244d07-534f-4eff-b4d4-930878889970"
+        },
+        {
+          "title": "The Weeknd",
+          "value": 25912,
+          "id": "c8b03190-306c-4120-bb0b-6f2ebfc06ea9",
+          "url": "https://musicbrainz.org/artist/c8b03190-306c-4120-bb0b-6f2ebfc06ea9"
+        },
+        {
+          "title": "j-hope, GloRilla",
+          "value": 24332,
+          "id": "name-6aad1b0f25cd8f7969f24e268ac26d64b3ecd10aeceadffc0cda9dc2010af685",
+          "subtitle": "Unlinked artist credit",
+          "url": "https://musicbrainz.org/search?query=j-hope%2C+GloRilla&type=artist&method=indexed"
+        },
+        {
+          "title": "Olivia Rodrigo",
+          "value": 23922,
+          "id": "6925db17-f35e-42f3-a4eb-84ee6bf5d4b0",
+          "url": "https://musicbrainz.org/artist/6925db17-f35e-42f3-a4eb-84ee6bf5d4b0"
+        },
+        {
+          "title": "GloRilla",
+          "value": 23163,
+          "id": "2a7ef045-ca10-4cb5-8fe9-1f5d38e84bc2",
+          "url": "https://musicbrainz.org/artist/2a7ef045-ca10-4cb5-8fe9-1f5d38e84bc2"
+        },
+        {
+          "title": "RM",
+          "value": 22502,
+          "id": "name-58466ebdd352f801198118e294e38715f864985fd87977f348bfcd7db62e7c76",
+          "subtitle": "Unlinked artist credit",
+          "url": "https://musicbrainz.org/search?query=RM&type=artist&method=indexed"
+        },
+        {
+          "title": "Drake",
+          "value": 21991,
+          "id": "9fff2f8a-21e6-47de-a2b8-7f449929d43f",
+          "url": "https://musicbrainz.org/artist/9fff2f8a-21e6-47de-a2b8-7f449929d43f"
+        },
+        {
+          "title": "Kendrick Lamar",
+          "value": 21490,
+          "id": "381086ea-f511-4aba-bdf9-71c753dc5077",
+          "url": "https://musicbrainz.org/artist/381086ea-f511-4aba-bdf9-71c753dc5077"
+        },
+        {
+          "title": "Ariana Grande",
+          "value": 21091,
+          "id": "f4fdbb4c-e4b7-47a0-b83b-d91bbfcfa387",
+          "url": "https://musicbrainz.org/artist/f4fdbb4c-e4b7-47a0-b83b-d91bbfcfa387"
+        },
+        {
+          "title": "Tame Impala",
+          "value": 20854,
+          "id": "63aa26c3-d59b-4da4-84ac-716b54f1ef4d",
+          "url": "https://musicbrainz.org/artist/63aa26c3-d59b-4da4-84ac-716b54f1ef4d"
+        },
+        {
+          "title": "Latto",
+          "value": 20313,
+          "id": "355cc194-b8db-4af2-8678-c7ad54213f4b",
+          "url": "https://musicbrainz.org/artist/355cc194-b8db-4af2-8678-c7ad54213f4b"
+        },
+        {
+          "title": "My Chemical Romance",
+          "value": 19632,
+          "id": "c07f0676-9143-4217-8a9f-4c26bd636f13",
+          "url": "https://musicbrainz.org/artist/c07f0676-9143-4217-8a9f-4c26bd636f13"
+        },
+        {
+          "title": "V, Park Hyo Shin",
+          "value": 19128,
+          "id": "name-c27a07b0ca0e17e407567de53075a9178efb126668becb4b300ea93be2c87b3a",
+          "subtitle": "Unlinked artist credit",
+          "url": "https://musicbrainz.org/search?query=V%2C+Park+Hyo+Shin&type=artist&method=indexed"
+        },
+        {
+          "title": "underscores",
+          "value": 18759,
+          "id": "ab1a3f85-e0ea-470a-af5c-175447ae774c",
+          "url": "https://musicbrainz.org/artist/ab1a3f85-e0ea-470a-af5c-175447ae774c"
+        },
+        {
+          "title": "Pink Floyd",
+          "value": 18739,
+          "id": "83d91898-7763-47d7-b03b-b92132375c47",
+          "url": "https://musicbrainz.org/artist/83d91898-7763-47d7-b03b-b92132375c47"
+        },
+        {
+          "title": "Toby Fox",
+          "value": 18697,
+          "id": "1c26f82c-b35d-4c8e-a1f4-9c20747495c9",
+          "url": "https://musicbrainz.org/artist/1c26f82c-b35d-4c8e-a1f4-9c20747495c9"
+        },
+        {
+          "title": "Eminem",
+          "value": 18659,
+          "id": "b95ce3ff-3d05-4e87-9e01-c97b66af13d4",
+          "url": "https://musicbrainz.org/artist/b95ce3ff-3d05-4e87-9e01-c97b66af13d4"
+        },
+        {
+          "title": "twenty one pilots",
+          "value": 18605,
+          "id": "a6c6897a-7415-4f8d-b5a5-3a5e05f3be67",
+          "url": "https://musicbrainz.org/artist/a6c6897a-7415-4f8d-b5a5-3a5e05f3be67"
+        },
+        {
+          "title": "Charli xcx",
+          "value": 18137,
+          "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+          "url": "https://musicbrainz.org/artist/260b6184-8828-48eb-945c-bc4cb6fc34ca"
+        },
+        {
+          "title": "Daft Punk",
+          "value": 18122,
+          "id": "056e4f3e-d505-4dad-8ec1-d04f521cbb56",
+          "url": "https://musicbrainz.org/artist/056e4f3e-d505-4dad-8ec1-d04f521cbb56"
+        },
+        {
+          "title": "The Beatles",
+          "value": 17357,
+          "id": "b10bbbfc-cf9e-42e0-be17-e2c3e1d2600d",
+          "url": "https://musicbrainz.org/artist/b10bbbfc-cf9e-42e0-be17-e2c3e1d2600d"
+        },
+        {
+          "title": "System of a Down",
+          "value": 17350,
+          "id": "cc0b7089-c08d-4c10-b6b0-873582c17fd6",
+          "url": "https://musicbrainz.org/artist/cc0b7089-c08d-4c10-b6b0-873582c17fd6"
+        },
+        {
+          "title": "Gorillaz",
+          "value": 16465,
+          "id": "e21857d5-3256-4547-afb3-4b6ded592596",
+          "url": "https://musicbrainz.org/artist/e21857d5-3256-4547-afb3-4b6ded592596"
+        },
+        {
+          "title": "Nirvana",
+          "value": 16353,
+          "id": "5b11f4ce-a62d-471e-81fc-a69a8278c7da",
+          "url": "https://musicbrainz.org/artist/5b11f4ce-a62d-471e-81fc-a69a8278c7da"
+        },
+        {
+          "title": "박효신",
+          "value": 16330,
+          "id": "e941e097-0f9e-496d-a381-dd74a953682c",
+          "url": "https://musicbrainz.org/artist/e941e097-0f9e-496d-a381-dd74a953682c"
+        },
+        {
+          "title": "Deftones",
+          "value": 16232,
+          "id": "7527f6c2-d762-4b88-b5e2-9244f1e34c46",
+          "url": "https://musicbrainz.org/artist/7527f6c2-d762-4b88-b5e2-9244f1e34c46"
+        },
+        {
+          "title": "Arctic Monkeys",
+          "value": 16221,
+          "id": "ada7a83c-e3e1-40f1-93f9-3e73dbc9298a",
+          "url": "https://musicbrainz.org/artist/ada7a83c-e3e1-40f1-93f9-3e73dbc9298a"
+        },
+        {
+          "title": "Michael Jackson",
+          "value": 15945,
+          "id": "f27ec8db-af05-4f36-916e-3d57f91ecf5e",
+          "url": "https://musicbrainz.org/artist/f27ec8db-af05-4f36-916e-3d57f91ecf5e"
+        },
+        {
+          "title": "Muse",
+          "value": 15504,
+          "id": "9c9f1380-2516-4fc9-a3e6-f9f61941d090",
+          "url": "https://musicbrainz.org/artist/9c9f1380-2516-4fc9-a3e6-f9f61941d090"
+        },
+        {
+          "title": "Slayyyter",
+          "value": 15089,
+          "id": "9058d01e-8afc-47a4-8664-621fb5f159c0",
+          "url": "https://musicbrainz.org/artist/9058d01e-8afc-47a4-8664-621fb5f159c0"
+        },
+        {
+          "title": "Don Toliver",
+          "value": 15067,
+          "id": "name-1da5fb8608147cc654f6629c40772c3634d031a902df4bda6fc0cd0204d40936",
+          "subtitle": "Unlinked artist credit",
+          "url": "https://musicbrainz.org/search?query=Don+Toliver&type=artist&method=indexed"
+        },
+        {
+          "title": "C418",
+          "value": 14862,
+          "id": "fac55e3c-d459-45ed-9f9f-f5078d3b3423",
+          "url": "https://musicbrainz.org/artist/fac55e3c-d459-45ed-9f9f-f5078d3b3423"
+        },
+        {
+          "title": "Bring Me the Horizon",
+          "value": 14827,
+          "id": "074e3847-f67f-49f9-81f1-8c8cea147e8e",
+          "url": "https://musicbrainz.org/artist/074e3847-f67f-49f9-81f1-8c8cea147e8e"
+        },
+        {
+          "title": "Die drei ???",
+          "value": 14745,
+          "id": "name-1c862224f978ba1846f3c5d48a074db0f783b7457253ad07f6400d805cbddd89",
+          "subtitle": "Unlinked artist credit",
+          "url": "https://musicbrainz.org/search?query=Die+drei+%3F%3F%3F&type=artist&method=indexed"
+        }
+      ]
+    }
+  ]
+}
