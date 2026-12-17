@@ -1,3 +1,4 @@
+import {archiveFor, formats, shelfFile, shelfURL} from './borrowed.mjs';
 import {checkedRPM, singles, rpmURL} from './rpm.mjs';
 import {charts, markets, saved, apple, source, options, gateway, state, query, selectWeek, positions, searchWeeks,
   movement, historyFor, change, validList, musicArchive, periods, editions, availablePeriods,
@@ -34,6 +35,7 @@ for(const [key,[family]] of Object.entries(charts)) {
   sections.set(family,a);
 }
 const archive=new Map();
+let borrowedShelf;
 const small=matchMedia('(max-width: 760px)');
 let view, weeks, index, rows, previous, other, job, hits;
 const panel=el('section',undefined,'card');
@@ -47,8 +49,9 @@ function go(next) {
   load();
 }
 function openWeek(i) {
-  if(weeks?.[i]) go({...view, week:weeks[i].start,rank:1});
+  if(weeks?.[i]) go({...view, week:weeks[i].start,rank:1,book:''});
 }
+$('format').onchange=()=>go({...view,format:$('format').value,book:'',rank:1});
 $('type').onchange=()=>go({...view,chart:$('type').value,rank:1,country:markets[view.country]?view.country:'ca'});
 $('country').onchange=()=>go({...view,country:$('country').value,compare:view.compare===$('country').value?view.country:view.compare});
 $('compare').onchange=()=>go({...view,compare:$('compare').value});
@@ -93,7 +96,7 @@ function moreHits() {
   const start=$('matches').children.length;
   for(const {week,row,rank} of hits.slice(start,start+25)) {
     const li=el('li'), a=el('a');
-    a.href=query({...view,week:week.start,rank});
+    a.href=query({...view,week:week.start,rank,book:row.id});
     a.append(el('span',label(week)),el('strong','#'+rank+' · '+row.title+(row.subtitle?' · '+row.subtitle:'')));
     li.append(a);
     $('matches').append(li);
@@ -202,6 +205,10 @@ function controls() {
   }
   $('weekly').hidden=$('periodBox').hidden=true;
   $('scope').hidden=true;
+  $('formatBox').hidden=chart!=='borrowed';
+  if(chart==='borrowed') {
+    $('format').replaceChildren(...Object.entries(formats).map(([key,name])=>new Option(name,key,false,view.format===key)));
+  }
   $('typeBox').hidden=options(chart).length===1;
   $('type').replaceChildren(...options(chart).map(k=>new Option(charts[k][1],k,false,chart===k)));
   $('marketBox').hidden=$('compareBox').hidden=!apple(chart);
@@ -232,11 +239,17 @@ function controls() {
     past?'ListenBrainz counts plays reported by its community and may cap counts. We keep its published order, including separate credits, editions and repeated entries with different cover art. We only compare consecutive periods of the same type, such as one calendar month and the next. Weeks run Monday to Sunday in UTC. “New” means a first saved appearance. “Back” marks a return. We skip comparisons when a credit has multiple possible matches.':
     apple(chart)?'We show Apple’s published order for the chosen store. Country refers to the storefront, not the artist’s or creator’s nationality. We match by Apple ID, so distinct editions can differ. A dash means that ID was absent from the other list. We don’t archive these lists. © Apple Inc. All rights reserved.':
     'This list follows '+provider+'’s own order for the week. It can change between visits. CoolCode keeps a temporary copy for 15 minutes and does not build a historical archive.';
+  if(chart==='borrowed'){
+    $('tag').textContent='Seattle Public Library · Monthly archive';
+    $('heading').textContent='Borrowed Pages';
+    $('intro').textContent='A handpicked shelf ranked by monthly checkouts. Choose a book for its past ranks or compare it with the same month last year.';
+    $('explanation').textContent='We count matched catalogue rows once per format and break ties by title. Positions cover a small selection of books at Seattle Public Library. Available titles may change. A missing record can reflect no borrowing, availability or incomplete reporting. We compare adjacent months only. “New” is a first record on this shelf. “Back” marks a return after a gap.';
+  }
   $('credits').hidden=provider!=='TMDB';
   $('method').open=false;
 }
 async function fetchList(chart,country,signal) {
-  const url=saved(chart)?'./data/'+chart+'.json':gateway+'?'+new URLSearchParams({chart,country});
+  const url=chart==='borrowed'?shelfFile:saved(chart)?'./data/'+chart+'.json':gateway+'?'+new URLSearchParams({chart,country});
   const request=await fetch(url,{signal,credentials:'omit',referrerPolicy:'no-referrer'});
   if(!request.ok) throw Error(String(request.status));
   const data=await request.json();
@@ -259,12 +272,14 @@ async function load() {
   const activeJob=job;
   const timer=setTimeout(()=>activeJob.abort('timeout'),24000);
   try {
-    const [data,second]=await Promise.all([
-      archive.get(chart) || fetchList(chart,country,signal),
+    const [payload,second]=await Promise.all([
+      (chart==='borrowed'?borrowedShelf:archive.get(chart)) || fetchList(chart,country,signal),
       compare && fetchList(chart,compare,signal).catch(()=>null)
     ]);
     if(signal!==job.signal) return;
     const notices=[];
+    const data=chart==='borrowed'?archiveFor(payload,view.format):payload;
+    if(chart==='borrowed') borrowedShelf=payload;
     if(saved(chart)) {
       const credit=chart==='artists' && new URLSearchParams(location.hash.slice(1)).get('credit');
       const requested={...view};
@@ -278,11 +293,17 @@ async function load() {
       weeks=editions(data,view.period);
       index=selectWeek(weeks,view.week);
       if(view.week && view.week!==current().start) {
-        notices.push('That '+unit()+' isn’t available. Showing the latest complete '+unit()+'.');
+        notices.push(chart==='borrowed'?'No records for that month and format. Showing the latest available month.':'That '+unit()+' isn’t available. Showing the latest complete '+unit()+'.');
         view.rank=1;
       }
       view.week=current().start;
       rows=current().rows;
+      if(chart==='borrowed' && view.book) {
+        const index=rows.findIndex(row=>row.id===view.book);
+        if(index<0 || (requested.week && requested.week!==view.week)) {
+          notices.push('We couldn’t match the requested book and month. Showing #1.');
+        } else view.rank=index+1;
+      }
       if(credit) {
         const rank=requested.week===view.week && requested.period===view.period && creditRank(rows,credit);
         if(!rank) {
@@ -315,7 +336,9 @@ async function load() {
       $('coverage').textContent='Top '+rows.length+' · '+(weeks.length===1?label(current()):
         weeks.length+' saved '+unit()+'s · '+new Date(weeks[0].start).toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'})+' onward');
       if(view.period==='week' && Date.now()-Date.parse(weeks.at(-1).end)>14*86400000) notices.push('These saved weeks may be out of date.');
-      archive.set(chart,data);
+      if(chart==='borrowed') {
+        $('coverage').textContent=rows.length+' of '+data.size+' titles · '+label(current())+' · '+weeks.length+' saved months';
+      } else archive.set(chart,data);
     } else {
       rows=data.rows;
       if(compare && !second) {
@@ -366,9 +389,9 @@ async function load() {
 
 function render() {
   const {chart,country,compare}=view;
-  const metric=chart==='canada'?'Points':'Plays';
+  const metric=chart==='borrowed'?'Checkouts':chart==='canada'?'Points':'Plays';
   const cols=document.querySelector('.columns');
-  const heading=chart==='canada'?'Article':charts[chart][1];
+  const heading=chart==='borrowed'?'Book':chart==='canada'?'Article':charts[chart][1];
   const labels=[other?country.toUpperCase():'Rank',heading];
   if(previous) labels.push('Change');
   if(saved(chart)) labels.push(metric);
@@ -443,7 +466,8 @@ function select(rank) {
   view.rank=rank;
   const {chart,compare}=view;
   const row=rows[rank-1];
-  if(saved(chart) && (new URLSearchParams(location.search).has('week') || rank>1)) history.replaceState(null,'',query(view));
+  if(chart==='borrowed') view.book=row.id;
+  if(chart==='borrowed' || saved(chart) && (new URLSearchParams(location.search).has('week') || rank>1)) history.replaceState(null,'',query(view));
   Array.from($('rows').children).forEach((li,i)=>li.firstElementChild.setAttribute('aria-pressed',String(i+1===rank)));
   panel.replaceChildren();
   panel.scrollTop=0;
@@ -462,7 +486,7 @@ function select(rank) {
     if(row.ambiguous || old===null) {
       panel.append(el('p',(row.ambiguous && row.creditNote ? row.creditNote : 'Multiple entries share this credit.')+' We can’t reliably compare ranks.','movement'));
     } else if(previous) {
-      panel.append(el('p',old?'Last '+unit()+' at #'+old+'.':'Outside the previous top '+weeks[index-1].rows.length+'.','movement'));
+      panel.append(el('p',old?'Last '+unit()+' at #'+old+'.':chart==='borrowed'?'No matching record last month.':'Outside the previous top '+weeks[index-1].rows.length+'.','movement'));
     }
     if(row.days) {
       const daily=el('div',undefined,'daily');
@@ -477,7 +501,7 @@ function select(rank) {
       });
       const caption=row.value+' of 70 points'+(row.days.includes(0)?' · Dash = outside the daily top 10':'');
       panel.append(el('p',caption,'caption'));
-    } else panel.append(el('p',row.value.toLocaleString('en-CA')+' community plays'));
+    } else panel.append(el('p',row.value.toLocaleString('en-CA')+(chart==='borrowed'?(row.value===1?' checkout':' checkouts'):' community plays')));
     if(index>0 && !row.ambiguous && old!==null) {
       const stats=el('p',undefined,'stats');
       const appearances=matches.length+' '+unit()+(matches.length===1?'':'s')+' listed';
@@ -513,7 +537,10 @@ function select(rank) {
     panel.append(el('p',other.has(row.id)?'#'+other.get(row.id)+' in '+markets[compare]:'Outside the '+markets[compare]+' top '+other.size));
   }
   const links=el('div',undefined,'links');
-  links.append(link('Open on '+(chart==='canada'?'Wikipedia':musicArchive(chart)?'MusicBrainz':source(chart))+' ↗',row.url));
+  if(chart==='borrowed') {
+    links.append(link('Compare with last year →',shelfURL(row.id,view.week.slice(0,7),view.format)),
+      link('Monthly history in Borrow Waves →',row.url));
+  } else links.append(link('Open on '+(chart==='canada'?'Wikipedia':musicArchive(chart)?'MusicBrainz':source(chart))+' ↗',row.url));
   for(const l of connections(chart,row,current()?.end,view.country)) links.append(link(l.label+' →',l.url));
   if(other) {
     const swap=el('a','View the '+markets[compare]+' chart →');

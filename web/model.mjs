@@ -1,3 +1,4 @@
+import {formats} from './borrowed.mjs';
 // Family order, source, and default chart for each section are kept together.
 export const charts = {
   canada: ['Canada reads','Wikipedia articles','Wikimedia'],
@@ -11,6 +12,7 @@ export const charts = {
   movies: ['Movies & TV','Movies','TMDB'],
   tv: ['Movies & TV','TV shows','TMDB'],
   reading: ['Books','Trending books','Open Library'],
+  borrowed: ['Books','Seattle checkouts','Seattle Public Library'],
   books: ['Books','Paid books','Apple Books'],
   freebooks: ['Books','Free books','Apple Books'],
   audiobooks: ['Books','Audiobooks','Apple Books'],
@@ -22,7 +24,7 @@ export const periods = {
   week: 'Week', month: 'Month', quarter: 'Quarter', half_yearly: 'Half-year', year: 'Year',
 };
 export const musicArchive = key => charts[key]?.[2]==='ListenBrainz';
-export const saved = key => key==='canada' || musicArchive(key);
+export const saved = key => key==='canada' || key==='borrowed' || musicArchive(key);
 export const editions = (data,period) => period==='week' ? data.weeks : data.periods?.[period];
 export const availablePeriods = data => Object.keys(periods).filter(k=>editions(data,k)?.length);
 export const identity = row => row.identity || row.id;
@@ -58,13 +60,26 @@ export function state(query) {
   const market = name => Object.hasOwn(markets,p.get(name)) ? p.get(name) : '';
   const country = apple(chart) ? market('country') || 'ca' : 'global';
   const compare = apple(chart) && market('compare') !== country ? market('compare') : '';
+  if(chart==='borrowed') {
+    const month=p.get('month'), book=p.get('book');
+    return {chart,country,compare,period:'month',rank:1,
+      week:/^\d{4}-(0[1-9]|1[0-2])$/.test(month)?month+'-01':'',
+      format:Object.hasOwn(formats,p.get('format'))?p.get('format'):'BOOK',
+      book:book && /^[a-z0-9-]+$/.test(book)?book:''};
+  }
   const week = saved(chart) && /^\d{4}-\d\d-\d\d$/.test(p.get('week')) ? p.get('week') : '';
   const rank = saved(chart) && /^[1-9]\d{0,2}$/.test(p.get('rank')) ? +p.get('rank') : 1;
   const period=musicArchive(chart) && Object.hasOwn(periods,p.get('period')) ? p.get('period') : 'week';
   return {chart,country,compare,period,week,rank};
 }
-export function query({chart,country,compare,period,week,rank}) {
+export function query({chart,country,compare,period,week,rank,format,book}) {
   const p = new URLSearchParams({chart});
+  if(chart==='borrowed') {
+    if(week) p.set('month',week.slice(0,7));
+    p.set('format',Object.hasOwn(formats,format)?format:'BOOK');
+    if(book) p.set('book',book);
+    return '?'+p;
+  }
   if (apple(chart)) {
     p.set('country',country);
     if (compare && compare!==country) p.set('compare',compare);

@@ -5,6 +5,7 @@
 <!-- coolcode:guide -->
 Choose Music to compare Canada’s Apple Music Top 100 songs or albums with another storefront. Enter a rank to jump down the list. Choose Music archive to explore the worldwide ListenBrainz community’s favourite artists, recordings and releases. Try the 2025 chart, then pick a credit to see where it appears in other saved periods. Canada reads shows a Wikipedia article’s daily ranks and links to its strongest day in Canada Pulse.
 Select a song or artist and choose Find albums in Setlist Atlas to carry over the artist and store. Chart Time Machine can also open a saved artist chart at the matching credit.
+In Books, choose Seattle checkouts to compare a handpicked shelf by month. Open a title to see other months on the chart and compare with the same month last year in Borrowed Pages.
 <!-- /coolcode:guide -->
 
 ## How rankings work
@@ -14,6 +15,14 @@ Select a song or artist and choose Find albums in Setlist Atlas to carry over th
 - [Music archive](https://coolcode.ca/chartwatch/?chart=artists) ranks [ListenBrainz sitewide statistics](https://listenbrainz.readthedocs.io/en/latest/users/api/statistics.html) by reported listens. This describes a worldwide community. It cannot measure total music consumption or national sales. The three charts preserve the service’s order for artist credits, recordings and releases. Releases can include singles and EPs. Different editions of a recording can occupy separate positions.
 - Choose a completed week, month, quarter, half-year or year. Try [artists in 2025](https://coolcode.ca/chartwatch/?chart=artists&period=year&week=2025-01-01) and [recordings in November 2026](https://coolcode.ca/chartwatch/?chart=recordings&period=month&week=2026-11-01). All boundaries use UTC. Each period is its own published ranking. The first weekly capture covers December 7–13, 2026. Earlier calendar summaries cannot recover individual weekly charts. Source links reopen the provider’s latest edition for that range.
 - Only adjacent saved periods of the same length support rank movements. Runs break at missing periods. Peaks and appearances cover the saved series through the selected date. Linked and unlinked artist credits stay separate. ListenBrainz can distinguish otherwise identical recording and release credits by cover artwork. We keep those rows separate, show the source ranks and withhold ambiguous comparisons. Cross-period links help find a credit elsewhere without treating a monthly rank as a change from a weekly rank.
+
+## [Seattle checkouts](https://coolcode.ca/chartwatch/?chart=borrowed&month=2006-11&format=BOOK&book=gatsby)
+
+Chart Watch reads Book Graveyard’s [monthly archive](https://coolcode.ca/bookgraveyard/sources/borrowed-pages.json) only on this chart. [Borrowed Pages](https://coolcode.ca/bookgraveyard/borrow-waves/monthly/) maintains the public Seattle Public Library data, title review and year-over-year differences. Both tools use the same book IDs, months, four formats and tie order. This chart covers the selected books alone.
+
+- We rank matching titles by monthly checkouts, breaking ties alphabetically and then by ID. Coverage varies by month and format. Empty cells are unknown and omitted. A first record or return can reflect coverage changes.
+- Rank changes require adjacent calendar months. Shared URLs use the book ID, format and month so a revised position still finds the right title. The two history links open its month comparison and its detailed catalogue labels.
+- A missing or invalid capture leaves this chart unavailable. Tests use a small fixture. The live shelf needs no API key and has no separate Chart Watch refresh.
 
 ## Canadian number-one singles
 

@@ -42,6 +42,7 @@ export function connections(chart, row, end, country) {
       }
       return links;
     }
+    case 'borrowed':
     case 'books':
     case 'freebooks':
     case 'audiobooks':

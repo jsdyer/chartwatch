@@ -45,7 +45,7 @@ test('validate live source, unique entries and links, compare by id',()=>{
   delete markets.it;
 });
 test('all bundled editions have stable unique IDs, comparable lengths and valid scores',()=>{
-  for(const chart of Object.keys(charts).filter(saved)) {
+  for(const chart of Object.keys(charts).filter(key=>saved(key) && key!=='borrowed')) {
     const archive=JSON.parse(readFileSync(new URL('../web/data/'+chart+'.json',import.meta.url)));
     assert(archive.weeks.length);
     for(const period of availablePeriods(archive)) {

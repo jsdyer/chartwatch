@@ -25,6 +25,15 @@ def mock(route):
     parts = urlsplit(route.request.url)
     if parts.hostname == '127.0.0.1' and parts.path.startswith('/dist/'):
         return route.continue_()
+    if parts.path == '/bookgraveyard/sources/borrowed-pages.json':
+        return route.fulfill(json={
+            'schema':1,'checked':'2026-10-10T12:00:00Z',
+            'formats':['BOOK','EBOOK','AUDIOBOOK','SOUNDDISC'],
+            'books':[
+                {'id':'one','title':'First title','author':'Example Writer',
+                 'months':{'2006-10':[3,None,None,None],'2006-11':[20,1,None,None]}},
+                {'id':'two','title':'Second title','author':'Second Writer',
+                 'months':{'2006-10':[4,None,None,None],'2006-11':[10,8,None,None]}}]})
     if parts.path == '/charttimemachine/data/charts.json':
         rows = [[str(date(1964,6,22)+timedelta(weeks=i)), 'An older song', 'Example', []] for i in range(1889)]
         rows[-1]=['2000-11-06','Final song','A & B',[]]
@@ -183,6 +192,24 @@ def check(page, base, width):
     fits(page)
     page.get_by_role('link',name='Books',exact=True).click()
     page.wait_for_selector('#detail a[href*="bookgraveyard"]')
+    page.select_option('#type','borrowed')
+    page.wait_for_selector('#detail a[href*="borrow-waves/monthly"]')
+    assert page.inner_text('#detail h3')=='First title'
+    assert '20 checkouts' in page.inner_text('#detail')
+    assert 'Last month at #2' in page.inner_text('#detail')
+    page.locator('.entry').nth(1).click()
+    assert 'book=two' in page.url
+    page.reload()
+    page.wait_for_selector('#detail h3')
+    assert page.inner_text('#detail h3')=='Second title'
+    assert 'book=two&month=2006-11&format=BOOK' in page.locator('#detail a[href*="monthly"]').get_attribute('href')
+    fits(page)
+    page.click('#older')
+    page.wait_for_function("document.querySelector('#coverage').textContent.includes('Oct 2006')")
+    page.select_option('#format','EBOOK')
+    page.wait_for_function("document.querySelector('#message').textContent.includes('No records')")
+    assert '8 checkouts' in page.inner_text('#detail')
+    fits(page)
     page.select_option('#type','books')
     page.wait_for_selector('#country')
     assert page.locator('#country').input_value() == 'ca'
