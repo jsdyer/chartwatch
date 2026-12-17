@@ -4,6 +4,7 @@
 
 <!-- coolcode:guide -->
 Choose Music to compare Canada’s Apple Music Top 100 songs or albums with another storefront. Enter a rank to jump down the list. Choose Music archive to explore the worldwide ListenBrainz community’s favourite artists, recordings and releases. Try the 2025 chart, then pick a credit to see where it appears in other saved periods. Canada reads shows a Wikipedia article’s daily ranks and links to its strongest day in Canada Pulse.
+Select a song or artist and choose Find albums in Setlist Atlas to carry over the artist and store. Chart Time Machine can also open a saved artist chart at the matching credit.
 <!-- /coolcode:guide -->
 
 ## How rankings work
@@ -19,6 +20,8 @@ Choose Music to compare Canada’s Apple Music Top 100 songs or albums with anot
 [Search the RPM years](https://coolcode.ca/chartwatch/?chart=artists#rpm) by title, year or artist. Dates link to that exact listing in Chart Time Machine. The artist shortcut matches the complete printed credit, ignoring case. It does not infer identities from partial names, split collaborations or use RPM dates to calculate changes in ListenBrainz or Apple positions.
 
 Chart Time Machine maintains the [1964–2000 index and source history](https://github.com/jsdyer/charttimemachine#sources-and-interpretation). Dates and credits from Wikipedia contributors, adapted by Chart Time Machine and grouped here by song and artist, are [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The browser loads this fixed file once from CoolCode on music views. Search text stays local. The other rankings remain available if the file fails validation.
+
+Incoming artist links use the requested period and start date with the full credit in the URL fragment. The browser looks up that name again on the saved chart and declines missing or ambiguous matches. A name match does not identify a recording. Album links start an editable artist search using the selected Apple storefront or Canada for global charts. Only choosing Find artists in Setlist Atlas sends a search to Apple.
 
 ## Privacy and credits
 

@@ -136,3 +136,18 @@ export function searchWeeks(weeks,text) {
   }
   return hits;
 }
+
+// Re-resolve the complete printed credit inside the dated chart. Positions
+// can change after a provider correction, and two credits can share a name.
+export function creditRank(rows,credit) {
+  const key=s=>s.normalize('NFC').trim().toLowerCase();
+  if(!credit || !key(credit)) return 0;
+  const name=key(credit);
+  let rank=0;
+  for(const [i,row] of rows.entries()) {
+    if(key(row.title)!==name) continue;
+    if(rank || row.ambiguous) return 0;
+    rank=i+1;
+  }
+  return rank;
+}

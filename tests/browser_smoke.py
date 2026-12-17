@@ -187,6 +187,18 @@ def check(page, base, width):
     page.wait_for_selector('#country')
     assert page.locator('#country').input_value() == 'ca'
     fits(page)
+    artists = json.loads((ROOT/'dist/data/artists.json').read_bytes())['weeks'][-1]
+    from urllib.parse import urlencode
+    requested=base+'?chart=artists&week='+artists['start']+'&rank=1#'
+    selected=next((i,r) for i,r in enumerate(artists['rows'],1) if i>1 and sum(e['title'].lower()==r['title'].lower() for e in artists['rows'])==1)
+    page.goto(requested+urlencode({'credit':selected[1]['title']}))
+    page.wait_for_selector('#detail h3')
+    assert page.inner_text('#detail h3')==selected[1]['title']
+    assert page.inner_text('.entry[aria-pressed=true] .rank')==str(selected[0])
+    assert '#albums&artist=' in page.locator('#detail a[href*="setlistatlas"]').get_attribute('href')
+    page.goto(requested+'credit=missing-credit-987654')
+    page.wait_for_selector('#message a')
+    assert not page.is_visible('#results')
     page.route('**/charttimemachine/data/charts.json', lambda route: route.fulfill(json=[]))
     page.goto(base+'?chart=artists#rpm')
     page.wait_for_selector('#detail h3')

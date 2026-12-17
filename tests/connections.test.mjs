@@ -37,7 +37,17 @@ test('music searches by artist and keeps punctuation inside the query', () => {
     assert.equal(url.pathname, '/cancon-atlas/');
     assert.deepEqual(Object.fromEntries(url.searchParams), { q: chart === 'artists' ? row.title : row.subtitle });
   }
-  assert.equal(new URL(connections('albums', row)[1].url).hash, '#albums');
+  const url = new URL(connections('albums', row, null, 'jp')[1].url);
+  assert.equal(url.pathname, '/setlistatlas/');
+  assert.equal(url.search, '');
+  assert.ok(url.hash.startsWith('#albums&'));
+  assert.deepEqual(Object.fromEntries(new URLSearchParams(url.hash.slice(8))),{artist:row.subtitle,store:'JP'});
+  for(const chart of ['artists','albums','songs','recordings','releases']){
+    const params=new URLSearchParams(new URL(connections(chart,row)[1].url).hash.slice(8));
+    assert.equal(params.get('artist'), chart==='artists'?row.title:row.subtitle);
+    assert.equal(params.get('store'),'CA');
+  }
+  assert.equal(connections('albums',{title:'No credit'}).length,0);
 });
 
 test('book links populate title or author locally in Book Graveyard', () => {

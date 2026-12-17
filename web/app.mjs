@@ -1,7 +1,7 @@
 import {checkedRPM, singles, rpmURL} from './rpm.mjs';
 import {charts, markets, saved, apple, source, options, gateway, state, query, selectWeek, positions, searchWeeks,
   movement, historyFor, change, validList, musicArchive, periods, editions, availablePeriods,
-  periodLabel, identity, otherPeriods} from './model.mjs';
+  periodLabel, identity, otherPeriods, creditRank} from './model.mjs';
 import {connections} from './connections.mjs';
 
 const $ = id=>document.getElementById(id);
@@ -266,6 +266,8 @@ async function load() {
     if(signal!==job.signal) return;
     const notices=[];
     if(saved(chart)) {
+      const credit=chart==='artists' && new URLSearchParams(location.hash.slice(1)).get('credit');
+      const requested={...view};
       const choices=availablePeriods(data);
       if(!choices.includes(view.period)) {
         view.period=choices[0];
@@ -281,6 +283,17 @@ async function load() {
       }
       view.week=current().start;
       rows=current().rows;
+      if(credit) {
+        const rank=requested.week===view.week && requested.period===view.period && creditRank(rows,credit);
+        if(!rank) {
+          $('message').replaceChildren('No unique artist credit on the requested chart. ');
+          const browse=el('a','Browse the artist charts');
+          browse.href='?chart=artists';
+          $('message').append(browse);
+          return;
+        }
+        view.rank=rank;
+      }
       previous=movement(weeks,index);
       if(rows.some(row=>row.ambiguous)) {
         $('intro').append(' “Repeated credit” marks separate positions with different cover art.');
@@ -501,7 +514,7 @@ function select(rank) {
   }
   const links=el('div',undefined,'links');
   links.append(link('Open on '+(chart==='canada'?'Wikipedia':musicArchive(chart)?'MusicBrainz':source(chart))+' ↗',row.url));
-  for(const l of connections(chart,row,current()?.end)) links.append(link(l.label+' →',l.url));
+  for(const l of connections(chart,row,current()?.end,view.country)) links.append(link(l.label+' →',l.url));
   if(other) {
     const swap=el('a','View the '+markets[compare]+' chart →');
     swap.href=query({...view,country:compare,compare:view.country});

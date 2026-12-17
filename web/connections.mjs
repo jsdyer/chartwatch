@@ -20,7 +20,7 @@ function peakDayLink({ id, days }, end) {
   return [link('Best day in Canada Pulse', 'canadapulse/?' + params)];
 }
 
-export function connections(chart, row, end) {
+export function connections(chart, row, end, country) {
   const title = row.title?.trim();
   const by = row.subtitle?.trim();
   switch (chart) {
@@ -34,11 +34,12 @@ export function connections(chart, row, end) {
       const artist = chart === 'artists' ? title : by;
       const links = [];
       if (artist) {
-        links.push(link('Artist in CanCon Atlas', 'cancon-atlas/?' + new URLSearchParams({ q: artist })));
+        links.push(link('Search CanCon Atlas for this artist', 'cancon-atlas/?' + new URLSearchParams({ q: artist }) + '#index'));
+        if (artist.length <= 150 && !/\p{Cc}/u.test(artist)) {
+          const store = /^[a-z]{2}$/i.test(country) ? country.toUpperCase() : 'CA';
+          links.push(link('Find albums in Setlist Atlas', 'setlistatlas/#albums&' + new URLSearchParams({artist,store})));
+        }
       }
-      if (chart === 'songs' || chart === 'recordings') links.push(link('Chart Time Machine', 'charttimemachine/'));
-      else if (chart === 'albums' || chart === 'releases') links.push(link('Albums in Setlist Atlas', 'setlistatlas/#albums'));
-      else links.push(link('Setlist Atlas', 'setlistatlas/'));
       return links;
     }
     case 'books':

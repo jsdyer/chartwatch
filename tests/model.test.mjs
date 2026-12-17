@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {charts, markets, saved, state, query, change, historyFor, movement, positions, validList, searchWeeks, weekLabel, selectWeek,
-  editions, availablePeriods, periodLabel, identity, otherPeriods} from '../web/model.mjs';
+  editions, availablePeriods, periodLabel, identity, otherPeriods, creditRank} from '../web/model.mjs';
 const weeks = ['2026-11-02','2026-11-16','2026-11-23','2026-11-30'].map((start,i)=>({start, rows:i===2?[{id:'a'},{id:'b'}]:[{id:'a'}]}));
 test('historical runs and changes stop at gaps',()=>{
   assert.equal(movement(weeks,1),null);
@@ -118,4 +118,13 @@ test('repeated credits retain source ranks but get no movement or guessed links'
   assert.deepEqual(otherPeriods(archive,'week',same[0]),[]);
   assert.deepEqual(otherPeriods(archive,'year',single),[]);
   assert.deepEqual(otherPeriods(archive,'month',single),[{period:'year',edition:dates[1],rank:1}]);
+});
+
+test('a chart handoff resolves by the complete name and rejects repeated names',()=>{
+  const rows=[{title:'A & B'},{title:'Céline Dion'}];
+  assert.equal(creditRank(rows,'ce\u0301line dion'),2);
+  assert.equal(creditRank(rows,'A'),0);
+  assert.equal(creditRank(rows,'Celine Dion'),0);
+  assert.equal(creditRank([...rows,{title:'A & B'}],'A & B'),0);
+  assert.equal(creditRank([...rows].reverse(),'A & B'),2);
 });
