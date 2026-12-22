@@ -1,23 +1,23 @@
 {
-  "checked_at": "2026-12-19T23:58:45Z",
-  "week_count": 296,
+  "checked_at": "2026-12-22T23:36:26Z",
+  "week_count": 297,
   "earliest": "2021-01-04",
-  "latest": "2026-12-13",
-  "artist_latest": "2026-12-13",
+  "latest": "2026-12-20",
+  "artist_latest": "2026-12-20",
   "music": {
     "artists": {
-      "weeks": 1,
-      "latest": "2026-12-13",
+      "weeks": 2,
+      "latest": "2026-12-20",
       "entries": 100
     },
     "recordings": {
-      "weeks": 1,
-      "latest": "2026-12-13",
+      "weeks": 2,
+      "latest": "2026-12-20",
       "entries": 100
     },
     "releases": {
-      "weeks": 1,
-      "latest": "2026-12-13",
+      "weeks": 2,
+      "latest": "2026-12-20",
       "entries": 100
     }
   },
