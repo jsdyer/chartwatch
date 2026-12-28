@@ -21,8 +21,13 @@ class RefreshTests(unittest.TestCase):
         self.addCleanup(work.cleanup)
         self.folder = Path(work.name) / "data"
         self.folder.mkdir()
-        today = datetime.now(UTC).date()
-        self.end = today - timedelta(days=today.weekday() + 1)
+        # Saturday keeps the two completed Sundays 6 and 13 days old. On
+        # Sunday the older week is stale before the mismatch can be tested.
+        clock = patch.object(refresh, "datetime")
+        self.now = clock.start().now
+        self.addCleanup(clock.stop)
+        self.now.return_value = datetime(2026, 12, 26, 23, 59, tzinfo=UTC)
+        self.end = date(2026, 12, 20)
         self.valid = archive(self.end)
         for source in [refresh.canada, refresh.music]:
             collector = patch.object(source, "refresh", side_effect=lambda path, **kw: path.write_text(self.valid))
@@ -70,6 +75,9 @@ class RefreshTests(unittest.TestCase):
             path.write_text(archive(end))
         with patch.object(refresh.music, "refresh", side_effect=collect):
             with self.assertRaisesRegex(ValueError, "different weeks"):
+                refresh.refresh(self.folder)
+            self.now.return_value = datetime(2026, 12, 27, 0, 59, tzinfo=UTC)
+            with self.assertRaisesRegex(ValueError, r"Stale releases\.json"):
                 refresh.refresh(self.folder)
         self.assertFalse(list(self.folder.iterdir()))
 
