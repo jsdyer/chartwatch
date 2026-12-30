@@ -2,6 +2,7 @@
 from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 from hashlib import sha256
+from http.client import IncompleteRead
 import json
 from pathlib import Path
 import time
@@ -14,6 +15,7 @@ from uuid import UUID
 ARCHIVE = Path(__file__).resolve().parents[1] / "web/data/artists.json"
 SOURCE = "https://api.listenbrainz.org/1/stats/sitewide/artists?range=week&count=100"
 LIMIT = 100
+MAX_RESPONSE = 2_000_000
 CHARTS = ("artists", "recordings", "releases")
 MONTHS = {"month": 1, "quarter": 3, "half_yearly": 6, "year": 12}
 UTC = timezone.utc
@@ -34,12 +36,33 @@ def fetch(url=SOURCE):
     for attempt in range(3):
         try:
             with urlopen(request, timeout=30) as response:
-                return json.loads(response.read(2_000_000))["payload"]
-        except (URLError, TimeoutError) as error:
-            # Leave rate-limited requests for the next scheduled run.
-            if attempt == 2 or (isinstance(error, HTTPError) and error.code < 500):
+                if response.headers.get("Retry-After") is not None:
+                    raise ValueError(f"ListenBrainz requested a wait for {url}")
+                raw = response.read(MAX_RESPONSE + 1)
+                if len(raw) > MAX_RESPONSE:
+                    raise ValueError(f"Oversized ListenBrainz response for {url}")
+                try:
+                    document = json.loads(raw)
+                except (json.JSONDecodeError, UnicodeDecodeError):
+                    # Empty and interrupted JSON downloads can arrive with HTTP 200.
+                    # Do not retry challenge pages, denials or explicit rate limits.
+                    prefix = raw.lstrip()[:128].lower()
+                    if (prefix and not prefix.startswith(b"{")) or response.headers.get("X-RateLimit-Remaining") == "0":
+                        raise ValueError(f"Unexpected ListenBrainz response for {url} ({len(raw)} bytes)") from None
+                    raise
+                if not isinstance(document, dict) or not isinstance(document.get("payload"), dict):
+                    raise ValueError(f"Missing ListenBrainz payload for {url}")
+                return document["payload"]
+        except (URLError, TimeoutError, ConnectionError, IncompleteRead,
+                json.JSONDecodeError, UnicodeDecodeError) as error:
+            if isinstance(error, HTTPError) and (
+                    error.code not in (500, 502, 503, 504) or (error.headers or {}).get("Retry-After") is not None):
                 raise
-            time.sleep(2 ** (attempt + 1))
+            if attempt == 2:
+                raise RuntimeError(f"ListenBrainz download failed after 3 attempts for {url}") from error
+            delay = 2 ** (attempt + 1)
+            print(f"ListenBrainz {type(error).__name__} for {url}. Retrying in {delay}s.", flush=True)
+            time.sleep(delay)
 
 
 def credit(name, mbid, listens):

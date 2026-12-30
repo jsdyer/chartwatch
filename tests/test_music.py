@@ -1,3 +1,4 @@
+from io import BytesIO
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import tempfile
@@ -29,6 +30,43 @@ class MusicTests(unittest.TestCase):
             with self.assertRaises(music.HTTPError):
                 music.fetch()
             request.assert_called_once()
+
+    @staticmethod
+    def response(body, headers=None):
+        stream = BytesIO(body)
+        stream.headers = headers or {}
+        return stream
+
+    @patch.object(music.time, "sleep")
+    def test_retries_empty_then_truncated_json(self, pause):
+        replies = [self.response(raw) for raw in
+                   (b"", b'{"payload":', b'{"payload":{"count":100}}')]
+        with patch.object(music, "urlopen", side_effect=replies) as request:
+            self.assertEqual(music.fetch(), {"count": 100})
+        self.assertEqual(request.call_count, 3)
+        self.assertEqual([call.args[0] for call in pause.call_args_list], [2, 4])
+
+    @patch.object(music.time, "sleep")
+    def test_repeated_incomplete_json_stops_and_identifies_the_chart(self, pause):
+        with patch.object(music, "urlopen", side_effect=lambda *a, **kw: self.response(b"{")) as request:
+            with self.assertRaisesRegex(RuntimeError, "3 attempts.*recordings"):
+                music.fetch(music.endpoint("recordings", "week"))
+        self.assertEqual(request.call_count, 3)
+        self.assertEqual(pause.call_count, 2)
+
+    @patch.object(music.time, "sleep")
+    def test_waits_invalid_envelopes_and_oversize_are_not_retried(self, pause):
+        for reply in [self.response(b"", {"Retry-After": "120"}),
+                      self.response(b"{", {"X-RateLimit-Remaining": "0"}),
+                      self.response(b"<html>Access denied</html>"),
+                      self.response(b'{"status":"unavailable"}'),
+                      self.response(b'{"payload":{}}' + b' ' * music.MAX_RESPONSE),
+                      music.HTTPError(music.SOURCE, 503, "Wait", {"Retry-After": "20"}, None)]:
+            with self.subTest(reply=reply), patch.object(music, "urlopen", side_effect=[reply]) as request:
+                with self.assertRaises((ValueError, music.HTTPError)):
+                    music.fetch()
+                request.assert_called_once()
+        pause.assert_not_called()
 
     def test_utc_dates_and_separate_credits_with_same_name(self):
         week = music.edition(report(), CHECK)
