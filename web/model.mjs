@@ -53,7 +53,7 @@ export function otherPeriods(data,selected,row) {
 export const apple = key => charts[key][2].startsWith('Apple');
 export const source = key => charts[key][2];
 export const options = key => Object.keys(charts).filter(k => charts[key][0] === charts[k][0]);
-export const gateway = 'https://coolcode-visitor-api.jeffdyer.workers.dev/api/chartwatch/list';
+export const gateway = 'https://api.coolcode.ca/api/chartwatch/list';
 export function state(query) {
   const p = new URLSearchParams(query);
   const chart = Object.hasOwn(charts,p.get('chart')) ? p.get('chart') : 'canada';
